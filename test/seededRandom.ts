@@ -1,4 +1,4 @@
-import type { RandomSource } from "../src/puzzleBuilder.ts";
+import type { RandomSource } from "../src/puzzle/puzzleBuilder.ts";
 
 /** Produces the same sequence every time, so that tests are repeatable. */
 export function createSeededRandom(seed: number): RandomSource {

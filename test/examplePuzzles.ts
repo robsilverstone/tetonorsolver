@@ -1,4 +1,4 @@
-import type { Puzzle } from "../src/puzzle.ts";
+import type { Puzzle } from "../src/puzzle/puzzle.ts";
 
 /** The puzzle in dpouwbhk599e1.jpeg. */
 export const examplePuzzle: Puzzle = {

@@ -1,4 +1,4 @@
-import type { Puzzle } from "../src/puzzle.ts";
+import type { Puzzle } from "../src/puzzle/puzzle.ts";
 import collection from "./puzzleCollection.json" with { type: "json" };
 
 export type CollectedPuzzle = Puzzle & {

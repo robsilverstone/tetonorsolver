@@ -1,4 +1,4 @@
-import type { Puzzle } from "../src/puzzle.ts";
+import type { Puzzle } from "../src/puzzle/puzzle.ts";
 
 /**
  * A deliberately simple solver that shares no code with the real ones, so that it can check them. It

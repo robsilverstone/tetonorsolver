@@ -1,74 +1,73 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { Difficulty } from "../difficulty.ts";
-import type { NumberPair, Puzzle } from "../puzzle.ts";
+import type { Difficulty } from "../puzzle/difficulty.ts";
+import type { NumberPair, Puzzle } from "../puzzle/puzzle.ts";
 import {
   createBoardFromPuzzle,
   createEmptyBoard,
   incompleteGridProblem,
   isComplete,
   isStillOnBoard,
-} from "./board.ts";
+} from "./board/board.ts";
 import type {
   Board,
-  BoardCell,
   CellEntries,
   CellField,
   NumberPlace,
   Operation,
-} from "./board.ts";
-import type { Hint, SolvedBoard } from "./boardSolver.ts";
+} from "./board/board.ts";
+import {
+  changeCell,
+  changeLine,
+  fillInNumber,
+  findNumber,
+  fitsBetweenNeighbours,
+} from "./board/boardEdits.ts";
 import {
   changeOperation,
   deleteFromCell,
   typeInCell,
-} from "./cellDeduction.ts";
-import { DevToolbar } from "./DevToolbar.tsx";
-import { Grid } from "./Grid.tsx";
-import { highlightHint, highlightPairs, noHighlights } from "./highlights.ts";
-import type { Highlights } from "./highlights.ts";
-import { HintPanel } from "./HintPanel.tsx";
-import { Line } from "./Line.tsx";
-import type { HalfTypedNumber } from "./Line.tsx";
-import { findRangeBetweenNeighbours, isInRange } from "./lineDeduction.ts";
-import { listPairChoices, selectPair, unpairCell } from "./pairChoices.ts";
-import type { ChoiceState } from "./pairChoices.ts";
-import { PairChoicesTable } from "./PairChoicesTable.tsx";
-import { runInBackground } from "./puzzleWorkerClient.ts";
-import { readRecentGrids, rememberGrid } from "./recentGrids.ts";
+} from "./board/cellDeduction.ts";
 import {
-  addPairsToBoard,
-  countClashes,
-  layOutStage,
-} from "./solutionLayout.ts";
-import type { Clashes, PairLayout } from "./solutionLayout.ts";
-import type { SolutionStage } from "./solutionPath.ts";
-import { StepsPanel } from "./StepsPanel.tsx";
-import { StorePuzzlePanel } from "./StorePuzzlePanel.tsx";
-import { TechniqueModal } from "./TechniqueModal.tsx";
-import { Toolbar } from "./Toolbar.tsx";
+  listPairChoices,
+  selectPair,
+  unpairCell,
+} from "./board/pairChoices.ts";
+import type { ChoiceState } from "./board/pairChoices.ts";
 import {
   emptyHistory,
   finishEdit,
   haveSameEntries,
   recordStep,
   takeLastStep,
-} from "./undoHistory.ts";
-import type { UndoHistory } from "./undoHistory.ts";
+} from "./board/undoHistory.ts";
+import type { UndoHistory } from "./board/undoHistory.ts";
+import { Grid } from "./components/Grid.tsx";
+import { HintPanel } from "./components/HintPanel.tsx";
+import { Line } from "./components/Line.tsx";
+import type { HalfTypedNumber } from "./components/Line.tsx";
+import { PairChoicesTable } from "./components/PairChoicesTable.tsx";
+import { StepsPanel } from "./components/StepsPanel.tsx";
+import { StorePuzzlePanel } from "./components/StorePuzzlePanel.tsx";
+import { Toolbar } from "./components/Toolbar.tsx";
+import { DevToolbar } from "./devPuzzles/DevToolbar.tsx";
+import { TechniqueModal } from "./explanations/TechniqueModal.tsx";
+import { highlightHint, noHighlights } from "./solving/highlights.ts";
+import type { Highlights } from "./solving/highlights.ts";
+import type { Hint } from "./solving/hintWriter.ts";
+import { runInBackground } from "./solving/puzzleWorkerClient.ts";
+import { readRecentGrids, rememberGrid } from "./solving/recentGrids.ts";
+import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
+import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
+import {
+  highlightSolution,
+  listRuledOutPairs,
+  listShownPairs,
+} from "./solving/solutionView.ts";
+import type { SolutionView } from "./solving/solutionView.ts";
 
 const correctSoFarMessage = "Everything you have filled in so far is correct.";
 const finishedMessage = "It's all correct!";
 const alreadyCorrectMessage = "That number is already correct.";
-
-type SolutionView = SolvedBoard & {
-  solutionIndex: number;
-  /** The stages that lead to this solution. */
-  stages: SolutionStage[];
-  /** The stage that is open, or null when the finished solution is showing. */
-  stageIndex: number | null;
-  /** The last step that was pressed. The finished solution comes after every stage. */
-  highlightedStepIndex: number;
-  tappedPair: PairLayout | null;
-};
 
 type HintView = {
   /** The board that the hint was worked out from. */
@@ -291,14 +290,8 @@ export function App() {
         setMessage(result.problem);
       } else if (result === findNumber(board, place)) {
         setMessage(alreadyCorrectMessage);
-      } else if ("lineIndex" in place) {
-        changeBoard(changeLine(place.lineIndex, result), null);
       } else {
-        const { cellIndex, field } = place;
-        const changedBoard = changeCell(cellIndex, (cell) =>
-          typeInCell(cell, field, result),
-        );
-        changeBoard(changedBoard, null);
+        changeBoard(fillInNumber(board, place, result), null);
       }
     });
   }
@@ -350,41 +343,21 @@ export function App() {
     }
   }
 
-  function changeCell(
-    cellIndex: number,
-    change: (cell: BoardCell) => BoardCell,
-  ): Board {
-    const cells = board.cells.map((cell, index) =>
-      index === cellIndex ? change(cell) : cell,
-    );
-    return { ...board, cells };
-  }
-
-  function changeLine(lineIndex: number, value: number | null): Board {
-    const line = board.line.map((entry, index) =>
-      index === lineIndex ? value : entry,
-    );
-    const deducedLineIndexes = board.deducedLineIndexes.filter(
-      (index) => index !== lineIndex,
-    );
-    return { ...board, line, deducedLineIndexes };
-  }
-
   function typeInGrid<Field extends CellField>(
     cellIndex: number,
     field: Field,
     value: CellEntries[Field],
   ) {
     showAfterTyping(
-      changeCell(cellIndex, (cell) => typeInCell(cell, field, value)),
+      changeCell(board, cellIndex, (cell) => typeInCell(cell, field, value)),
       `${field} ${cellIndex}`,
     );
   }
 
   function typeInLine(lineIndex: number, value: number) {
     const place = `line ${lineIndex}`;
-    if (fitsBetweenNeighbours(lineIndex, value)) {
-      showAfterTyping(changeLine(lineIndex, value), place);
+    if (fitsBetweenNeighbours(board, lineIndex, value)) {
+      showAfterTyping(changeLine(board, lineIndex, value), place);
     } else {
       showHalfTypedNumber({ lineIndex, number: value }, `typing in ${place}`);
     }
@@ -392,8 +365,8 @@ export function App() {
 
   function deleteFromLine(lineIndex: number, value: number | null) {
     const place = `line ${lineIndex}`;
-    if (value === null || fitsBetweenNeighbours(lineIndex, value)) {
-      showAfterDeleting(changeLine(lineIndex, value), place);
+    if (value === null || fitsBetweenNeighbours(board, lineIndex, value)) {
+      showAfterDeleting(changeLine(board, lineIndex, value), place);
     } else {
       showHalfTypedNumber(
         { lineIndex, number: value },
@@ -402,13 +375,9 @@ export function App() {
     }
   }
 
-  function fitsBetweenNeighbours(lineIndex: number, value: number): boolean {
-    return isInRange(value, findRangeBetweenNeighbours(board.line, lineIndex));
-  }
-
   /** Shows the digits so far while leaving the place in the line blank, so nothing is worked out from them. */
   function showHalfTypedNumber(halfTypedNumber: HalfTypedNumber, edit: string) {
-    const changedBoard = changeLine(halfTypedNumber.lineIndex, null);
+    const changedBoard = changeLine(board, halfTypedNumber.lineIndex, null);
     changeBoard(changedBoard, edit);
     // The board may be the same as before, but the player can see what they are typing.
     setClashes(null);
@@ -444,7 +413,7 @@ export function App() {
   }
 
   function changeSign(cellIndex: number, operation: Operation | null) {
-    const changedBoard = changeCell(cellIndex, (cell) =>
+    const changedBoard = changeCell(board, cellIndex, (cell) =>
       changeOperation(cell, operation),
     );
     changeBoard(changedBoard, null);
@@ -547,7 +516,7 @@ export function App() {
             onType={typeInGrid}
             onDelete={(cellIndex, field, value) =>
               showAfterDeleting(
-                changeCell(cellIndex, (cell) =>
+                changeCell(board, cellIndex, (cell) =>
                   deleteFromCell(cell, field, value),
                 ),
                 `${field} ${cellIndex}`,
@@ -635,43 +604,5 @@ export function App() {
         />
       )}
     </>
-  );
-}
-
-function findNumber(board: Board, place: NumberPlace): number | null {
-  return "lineIndex" in place
-    ? board.line[place.lineIndex]
-    : board.cells[place.cellIndex][place.field];
-}
-
-function listShownPairs(
-  { solutions, solutionIndex, stages, stageIndex }: SolutionView,
-  board: Board,
-): PairLayout[] {
-  const chosenSolution = solutions[solutionIndex];
-  if (stageIndex === null) {
-    return chosenSolution;
-  }
-  return layOutStage(stages[stageIndex].placedSoFar, chosenSolution);
-}
-
-function listRuledOutPairs({ stages, stageIndex }: SolutionView): NumberPair[] {
-  return stageIndex === null ? [] : stages[stageIndex].ruledOutSoFar;
-}
-
-function highlightSolution(
-  view: SolutionView,
-  shownPairs: PairLayout[],
-): Highlights {
-  if (view.tappedPair !== null) {
-    return highlightPairs([view.tappedPair]);
-  }
-  if (view.stageIndex === null) {
-    return noHighlights;
-  }
-  // The newest pair is always last.
-  return highlightPairs(
-    shownPairs.slice(-1),
-    view.stages[view.stageIndex].ruledOut,
   );
 }

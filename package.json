@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/*.test.ts\"",
-    "generate": "node src/main.ts generate",
-    "solve": "node src/main.ts solve",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "generate": "node src/commandLine/main.ts generate",
+    "solve": "node src/commandLine/main.ts solve",
     "dev": "vite",
-    "update-puzzle-cache": "node src/updatePuzzleCache.ts",
+    "update-puzzle-cache": "node src/commandLine/updatePuzzleCache.ts",
     "build": "vite build",
     "preview": "vite preview"
   },
