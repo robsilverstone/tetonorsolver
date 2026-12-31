@@ -1,7 +1,5 @@
 /** How large the numbers in the grid have to be. */
 export type SizeTarget = {
-  /** The largest grid numbers must be at least this large, starting with the largest of all. */
-  requiredGridNumbers: number[];
   lowestAverageGridNumber: number;
 };
 
@@ -31,22 +29,17 @@ export type Difficulty = {
 };
 
 /** Even a puzzle with no limit of its own keeps to numbers that are comfortable to work with. */
-const HIGHEST_GRID_NUMBER = 500;
+export const HIGHEST_GRID_NUMBER = 500;
 
-const noSizeTarget: SizeTarget = {
-  requiredGridNumbers: [],
-  lowestAverageGridNumber: 0,
-};
+const noSizeTarget: SizeTarget = { lowestAverageGridNumber: 0 };
 
 /** Larger numbers make the arithmetic as interesting as the logic. */
 const mediumSizeTargets: SizeTarget[] = [
-  { ...noSizeTarget, requiredGridNumbers: [200, 175, 150] },
-  { ...noSizeTarget, lowestAverageGridNumber: 45 },
+  { lowestAverageGridNumber: 45 },
   noSizeTarget,
 ];
 const hardSizeTargets: SizeTarget[] = [
-  { ...noSizeTarget, requiredGridNumbers: [240, 240, 201] },
-  { ...noSizeTarget, lowestAverageGridNumber: 60 },
+  { lowestAverageGridNumber: 60 },
   noSizeTarget,
 ];
 

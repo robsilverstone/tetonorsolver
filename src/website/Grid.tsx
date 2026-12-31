@@ -3,6 +3,7 @@ import type {
   BoardCell,
   CellEntries,
   CellField,
+  NumberPlace,
   Operation,
 } from "./board.ts";
 import { NumberInput, OperationButton } from "./EntryInput.tsx";
@@ -23,7 +24,7 @@ type CellActions = {
     value: CellEntries[Field] | null,
   ) => void;
   onChangeOperation: (cellIndex: number, operation: Operation | null) => void;
-  onSelect: (cellIndex: number) => void;
+  onSelect: (cellIndex: number, field: CellField) => void;
 };
 
 type GridProps = CellActions & {
@@ -32,6 +33,7 @@ type GridProps = CellActions & {
   /** What to show, including anything that solving has added. */
   shownBoard: Board;
   highlights: Highlights;
+  selectedPlace: NumberPlace | null;
   /** What checking the puzzle found, or null if it has not been checked. */
   clashes: Clashes | null;
   isPuzzleStored: boolean;
@@ -42,6 +44,7 @@ export function Grid({
   enteredBoard,
   shownBoard,
   highlights,
+  selectedPlace,
   clashes,
   ...cellProps
 }: GridProps) {
@@ -57,6 +60,13 @@ export function Grid({
           highlightClass={
             highlights.cellIndexes.includes(cellIndex) ? "highlight-pair" : ""
           }
+          selectedField={
+            selectedPlace !== null &&
+            "field" in selectedPlace &&
+            selectedPlace.cellIndex === cellIndex
+              ? selectedPlace.field
+              : null
+          }
           wrongFields={clashes?.fieldsByCell[cellIndex] ?? []}
         />
       ))}
@@ -69,6 +79,7 @@ type GridCellProps = CellActions & {
   enteredCell: BoardCell;
   shownCell: BoardCell;
   highlightClass: string;
+  selectedField: CellField | null;
   wrongFields: CellField[];
   isPuzzleStored: boolean;
   isReadOnly: boolean;
@@ -80,6 +91,7 @@ function GridCell(props: GridCellProps) {
     enteredCell,
     shownCell,
     highlightClass,
+    selectedField,
     wrongFields,
     isPuzzleStored,
     isReadOnly,
@@ -94,18 +106,19 @@ function GridCell(props: GridCellProps) {
     className: string,
   ) {
     const addedClass = enteredCell[field] === null ? "added" : "";
+    const selectedClass = selectedField === field ? "selected" : "";
     const wrongClass = wrongFields.includes(field) ? "wrong" : "";
     return {
       value: shownCell[field] as CellEntries[Field] | null,
       label: `${description}, row ${row}, column ${column}`,
-      className: `${className} ${addedClass} ${wrongClass}`,
+      className: `${className} ${addedClass} ${selectedClass} ${wrongClass}`,
       isReadOnly,
       // The small cells are for solving, so they wait until the puzzle itself has been stored.
       isDisabled: field !== "gridNumber" && !isPuzzleStored,
       onType: (value: CellEntries[Field]) => onType(cellIndex, field, value),
       onDelete: (value: CellEntries[Field] | null) =>
         onDelete(cellIndex, field, value),
-      onSelect: () => onSelect(cellIndex),
+      onSelect: () => onSelect(cellIndex, field),
     };
   }
 

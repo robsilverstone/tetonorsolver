@@ -1,5 +1,6 @@
 import type { LineEntry } from "../puzzle.ts";
 import { NumberInput } from "./EntryInput.tsx";
+import type { NumberPlace } from "./board.ts";
 import type { Highlights } from "./highlights.ts";
 import { findRangeBetweenNeighbours } from "./lineDeduction.ts";
 import type { Clashes } from "./solutionLayout.ts";
@@ -17,6 +18,7 @@ type LineProps = {
   shownLine: LineEntry[];
   halfTypedNumber: HalfTypedNumber | null;
   highlights: Highlights;
+  selectedPlace: NumberPlace | null;
   /** What checking the puzzle found, or null if it has not been checked. */
   clashes: Clashes | null;
   isReadOnly: boolean;
@@ -32,6 +34,7 @@ export function Line(props: LineProps) {
     shownLine,
     halfTypedNumber,
     highlights,
+    selectedPlace,
     clashes,
     isReadOnly,
     onType,
@@ -48,6 +51,12 @@ export function Line(props: LineProps) {
         const highlightClass = highlights.lineIndexes.includes(lineIndex)
           ? "highlight-pair"
           : "";
+        const selectedClass =
+          selectedPlace !== null &&
+          "lineIndex" in selectedPlace &&
+          selectedPlace.lineIndex === lineIndex
+            ? "selected"
+            : "";
         const wrongClass = clashes?.lineIndexes.includes(lineIndex)
           ? "wrong"
           : "";
@@ -58,7 +67,8 @@ export function Line(props: LineProps) {
             range={findRangeBetweenNeighbours(enteredLine, lineIndex)}
             label={`Bottom strip number ${lineIndex + 1}`}
             className={
-              `line-number ${addedClass} ${highlightClass} ` + wrongClass
+              `line-number ${addedClass} ${highlightClass} ` +
+              `${selectedClass} ${wrongClass}`
             }
             isReadOnly={isReadOnly}
             onType={(value) => onType(lineIndex, value)}

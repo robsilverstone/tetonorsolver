@@ -16,6 +16,7 @@ import {
   MOST_STAGES_AT_ONCE,
 } from "./solvingStage.ts";
 import type { SolvingStage } from "./solvingStage.ts";
+import { HIGHEST_GRID_NUMBER } from "./difficulty.ts";
 import { EIGHT_SUMS_EIGHT_PRODUCTS } from "./techniques/eightSumsEightProducts.ts";
 
 /** Returns a number from 0 up to, but not including, 1. */
@@ -45,14 +46,16 @@ type Draft = {
   gridOrder: number[];
 };
 
-/** The highest seen in a sample of published puzzles. */
-export const HIGHEST_LINE_NUMBER = 64;
-
-/** Most puzzles have 16 different grid numbers. The rest are left to chance, and nearly all of them repeat one. */
-export const SHARE_THAT_CAN_REPEAT = 1 / 3;
-
 /** Very small grid numbers are too easy to pair up. */
 export const LOWEST_GRID_NUMBER = 6;
+
+/** The highest line number is set automatically. */
+export const HIGHEST_LINE_NUMBER = Math.ceil(
+  HIGHEST_GRID_NUMBER / LOWEST_GRID_NUMBER,
+);
+
+/** Half of all puzzles have 16 different grid numbers. The rest are left to chance, and nearly all of them repeat one. */
+export const SHARE_THAT_CAN_REPEAT = 1 / 2;
 
 /** Mind-bending takes about 10 on average, so this is only reached if the puzzle asked for is nearly impossible. */
 const MAXIMUM_ATTEMPTS = 100;
@@ -264,18 +267,11 @@ function areSizesRight(
   pairs: NumberPair[],
   { sizeTarget, highestAverageGridNumber }: PairRules,
 ): boolean {
-  const { requiredGridNumbers, lowestAverageGridNumber } = sizeTarget;
-  const largestFirst = listGridNumbers(pairs).sort(
-    (first, second) => second - first,
-  );
-  const total = largestFirst.reduce((sum, number) => sum + number, 0);
+  const total = listGridNumbers(pairs).reduce((sum, number) => sum + number, 0);
   const average = total / CELL_COUNT;
   return (
-    lowestAverageGridNumber <= average &&
-    average <= highestAverageGridNumber &&
-    requiredGridNumbers.every(
-      (required, index) => required <= largestFirst[index],
-    )
+    sizeTarget.lowestAverageGridNumber <= average &&
+    average <= highestAverageGridNumber
   );
 }
 

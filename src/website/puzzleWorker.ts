@@ -4,6 +4,7 @@ import { buildPuzzle } from "../puzzleBuilder.ts";
 import {
   checkBoard,
   explainSolvedBoard,
+  findCorrectNumber,
   findHint,
   findProblemWithPuzzle,
   solveBoard,
@@ -13,6 +14,7 @@ const tasks = {
   solve: solveBoard,
   explainSolution: explainSolvedBoard,
   findHint,
+  findCorrectNumber,
   checkBoard,
   findProblemWithPuzzle,
   generate: generatePuzzle,

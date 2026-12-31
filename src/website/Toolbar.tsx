@@ -6,11 +6,13 @@ type ToolbarProps = {
   isSolved: boolean;
   isPartlySolved: boolean;
   canUndo: boolean;
+  canSolveCell: boolean;
   canCheck: boolean;
   onSolve: () => void;
   onPartialSolve: () => void;
   onUnsolve: () => void;
   onGetHint: () => void;
+  onSolveCell: () => void;
   onCheck: () => void;
   onUndo: () => void;
   onClear: () => void;
@@ -18,12 +20,14 @@ type ToolbarProps = {
 };
 
 export function Toolbar(props: ToolbarProps) {
-  const { isPuzzleStored, isSolved, isPartlySolved, canUndo, canCheck } = props;
+  const { isPuzzleStored, isSolved, isPartlySolved } = props;
+  const { canUndo, canSolveCell, canCheck } = props;
   const {
     onSolve,
     onPartialSolve,
     onUnsolve,
     onGetHint,
+    onSolveCell,
     onCheck,
     onUndo,
     onClear,
@@ -59,6 +63,9 @@ export function Toolbar(props: ToolbarProps) {
         onClick={onGetHint}
       >
         Get hint
+      </button>
+      <button type="button" disabled={!canSolveCell} onClick={onSolveCell}>
+        Solve cell
       </button>
       <button type="button" disabled={!canCheck} onClick={onCheck}>
         Check

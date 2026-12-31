@@ -238,7 +238,7 @@ test("varies how many numbers the line starts with", () => {
   assert.deepEqual([...new Set(countsBuilt)].sort(), [6, 7, 8]);
 });
 
-test("about a third of puzzles repeat a grid number", () => {
+test("about half of puzzles repeat a grid number", () => {
   const puzzles = Array.from({ length: 90 }, (_, index) =>
     buildPuzzle({
       difficulty: easy,
@@ -249,20 +249,20 @@ test("about a third of puzzles repeat a grid number", () => {
   const repeatCount = puzzles.filter(
     ({ grid }) => new Set(grid).size < grid.length,
   ).length;
-  assert.ok(20 <= repeatCount && repeatCount <= 40, String(repeatCount));
+  assert.ok(33 <= repeatCount && repeatCount <= 57, String(repeatCount));
 });
 
 test("avoids fewer puzzles if it cannot avoid them all", () => {
   const medium = difficulties[1];
-  const [veryLarge] = medium.sizeTargets;
+  const [highAverage] = medium.sizeTargets;
   const latestGrid = [30, 32, 36, 40];
-  // Without any of these, no puzzle could have the three large numbers that this one needs.
+  // Without any of these, no puzzle could have an average as high as this one needs.
   const everyLargeNumber = Array.from(
-    { length: 151 },
-    (_, index) => index + 100,
+    { length: 206 },
+    (_, index) => index + 45,
   );
   const { grid } = buildPuzzle({
-    difficulty: { ...medium, sizeTargets: [veryLarge] },
+    difficulty: { ...medium, sizeTargets: [highAverage] },
     blankCount: 12,
     recentGrids: [latestGrid, everyLargeNumber],
     random: createSeededRandom(1),
@@ -271,50 +271,36 @@ test("avoids fewer puzzles if it cannot avoid them all", () => {
   assert.ok(!grid.some((number) => latestGrid.includes(number)));
 });
 
-/** Which targets a grid meets, written out separately from the builder's own definitions. */
-const sizeTargetsByDifficulty: Record<
-  string,
-  { largestThree: number[]; average: number }
-> = {
-  Medium: { largestThree: [200, 175, 150], average: 45 },
-  Difficult: { largestThree: [240, 240, 201], average: 60 },
-  Taxing: { largestThree: [240, 240, 201], average: 60 },
-  "Mind-bending": { largestThree: [240, 240, 201], average: 60 },
+/** The high average that some puzzles have, written out separately from the builder's own definitions. */
+const highAverages: Record<string, number> = {
+  Medium: 45,
+  Difficult: 60,
+  Taxing: 60,
+  "Mind-bending": 60,
 };
 
 test("Easy has no size target", () => {
-  assert.deepEqual(easy.sizeTargets, [
-    { requiredGridNumbers: [], lowestAverageGridNumber: 0 },
-  ]);
+  assert.deepEqual(easy.sizeTargets, [{ lowestAverageGridNumber: 0 }]);
 });
 
-test("harder puzzles aim for large numbers, a high average or neither", () => {
+test("harder puzzles aim for a high average or have no target", () => {
   for (const difficulty of difficulties.slice(1)) {
-    const { largestThree, average } = sizeTargetsByDifficulty[difficulty.name];
     assert.deepEqual(difficulty.sizeTargets, [
-      { requiredGridNumbers: largestThree, lowestAverageGridNumber: 0 },
-      { requiredGridNumbers: [], lowestAverageGridNumber: average },
-      { requiredGridNumbers: [], lowestAverageGridNumber: 0 },
+      { lowestAverageGridNumber: highAverages[difficulty.name] },
+      { lowestAverageGridNumber: 0 },
     ]);
   }
 });
 
 test("a puzzle meets the size target that it is given", () => {
   const medium = difficulties[1];
-  const buildGrids = (targetIndex: number) =>
-    [1, 2, 3, 4, 5].map((seed) => {
-      const sizeTargets = [medium.sizeTargets[targetIndex]];
-      const { grid } = buildPuzzle({
-        difficulty: { ...medium, sizeTargets },
-        blankCount: 12,
-        random: createSeededRandom(seed),
-      });
-      return grid.sort((first, second) => second - first);
+  const [highAverage] = medium.sizeTargets;
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const { grid } = buildPuzzle({
+      difficulty: { ...medium, sizeTargets: [highAverage] },
+      blankCount: 12,
+      random: createSeededRandom(seed),
     });
-  for (const [first, second, third] of buildGrids(0)) {
-    assert.ok(first >= 200 && second >= 175 && third >= 150);
-  }
-  for (const grid of buildGrids(1)) {
     const total = grid.reduce((sum, number) => sum + number, 0);
     assert.ok(total / grid.length >= 45);
   }

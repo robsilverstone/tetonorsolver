@@ -13,6 +13,7 @@ import type { Board, BoardCell, CellEntries } from "../src/website/board.ts";
 import {
   checkBoard,
   explainSolvedBoard,
+  findCorrectNumber,
   findHint,
   findProblemWithPuzzle,
   solveBoard,
@@ -839,4 +840,79 @@ test("checking says when the puzzle itself has no solution", () => {
   }
   const viablePuzzle = { ...createBoard(examplePuzzle), givenLine: null };
   assert.equal(countClashes(checkSuccessfully(viablePuzzle)), 0);
+});
+
+test("solving a cell finds the number for each place on the board", () => {
+  const board = createBoard(examplePuzzle);
+  exampleSolutionLine.forEach((number, lineIndex) => {
+    assert.equal(findCorrectNumber(board, { lineIndex }), number);
+  });
+  for (const cellIndex of board.cells.keys()) {
+    const first = findCorrectNumber(board, {
+      cellIndex,
+      field: "firstOperand",
+    });
+    const second = findCorrectNumber(board, {
+      cellIndex,
+      field: "secondOperand",
+    });
+    assert.ok(typeof first === "number" && typeof second === "number");
+    const results = [first + second, first * second];
+    assert.ok(results.includes(examplePuzzle.grid[cellIndex]));
+  }
+});
+
+test("solving a cell corrects it, whatever else is wrong", () => {
+  const solvedBoard = addPairsToBoard(
+    createBoard(examplePuzzle),
+    solveSuccessfully(createBoard(examplePuzzle)).solutions[0],
+  );
+  const { firstOperand, secondOperand } = solvedBoard.cells[0];
+  const cells = solvedBoard.cells.with(0, {
+    ...solvedBoard.cells[0],
+    // The other way round, with one number wrong and the wrong sign.
+    firstOperand: secondOperand,
+    operation: "×",
+    secondOperand: 99,
+  });
+  // The puzzle's own 6 has been changed, and so has another line number.
+  const line = solvedBoard.line.with(1, 7).with(4, 9);
+  const board = { ...solvedBoard, cells, line };
+  assert.equal(
+    findCorrectNumber(board, { cellIndex: 0, field: "firstOperand" }),
+    secondOperand,
+  );
+  assert.equal(
+    findCorrectNumber(board, { cellIndex: 0, field: "secondOperand" }),
+    firstOperand,
+  );
+  assert.equal(findCorrectNumber(board, { lineIndex: 1 }), 6);
+  assert.equal(findCorrectNumber(board, { lineIndex: 4 }), 10);
+});
+
+test("solving every cell in turn finishes any puzzle", () => {
+  const puzzles = [
+    examplePuzzle,
+    puzzleWithTwo60s,
+    puzzleWithManySolutions,
+    puzzleOfFours,
+  ];
+  for (const puzzle of puzzles) {
+    let board = createBoard(puzzle);
+    for (const cellIndex of board.cells.keys()) {
+      for (const field of ["secondOperand", "firstOperand"] as const) {
+        const number = findCorrectNumber(board, { cellIndex, field });
+        const cell = { ...board.cells[cellIndex], [field]: number };
+        board = { ...board, cells: board.cells.with(cellIndex, cell) };
+      }
+    }
+    assert.ok(finishByChecking(board) !== null);
+  }
+});
+
+test("solving a cell says when the puzzle itself has no solution", () => {
+  const board = createBoard(examplePuzzle, { 0: { gridNumber: 39 } });
+  const result = findCorrectNumber(board, { lineIndex: 0 });
+  assert.ok(typeof result !== "number");
+  assert.match(result.problem, /This puzzle has no solution/);
 });

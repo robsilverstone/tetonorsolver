@@ -30,7 +30,7 @@ import {
   incompleteGridProblem,
   isComplete,
 } from "./board.ts";
-import type { Board, Operation } from "./board.ts";
+import type { Board, NumberPlace, Operation } from "./board.ts";
 import { listPairChoices } from "./pairChoices.ts";
 import {
   addPairsToBoard,
@@ -136,22 +136,69 @@ export function checkBoard(board: Board): CheckedBoard | Problem {
   if ("problem" in puzzle) {
     return puzzle;
   }
-  let fewestClashes: Clashes | null = null;
+  const closest = findClosestSolution(puzzle, board);
+  if (closest === null) {
+    return noSolutionProblem;
+  }
+  const { solution, clashes } = closest;
+  const isAllCorrect = countClashes(clashes) === 0;
+  return {
+    clashes,
+    finishedBoard: isAllCorrect ? finishBoard(board, solution) : null,
+  };
+}
+
+/** Finds the number that belongs in one place, going by the solution that is closest to what the player has filled in. */
+export function findCorrectNumber(
+  board: Board,
+  place: NumberPlace,
+): number | Problem {
+  // The player may have changed the puzzle's own line numbers, so this goes back to the ones that were stored.
+  const puzzle = createPuzzle(board, board.givenLine ?? board.line);
+  if ("problem" in puzzle) {
+    return puzzle;
+  }
+  const closest = findClosestSolution(puzzle, board);
+  if (closest === null) {
+    return noSolutionProblem;
+  }
+  const { solution, clashes } = closest;
+  if ("lineIndex" in place) {
+    return solution.line[place.lineIndex];
+  }
+  const boardWithoutClashes = removeClashingFields(board, clashes);
+  const layout = layOutSolution(solution, boardWithoutClashes)!;
+  const { cells } = addPairsToBoard(boardWithoutClashes, layout);
+  return cells[place.cellIndex][place.field]!;
+}
+
+function removeClashingFields(board: Board, { fieldsByCell }: Clashes): Board {
+  const cells = board.cells.map((cell, cellIndex) => {
+    const blankFields = fieldsByCell[cellIndex].map((field) => [field, null]);
+    return { ...cell, ...Object.fromEntries(blankFields) };
+  });
+  return { ...board, cells };
+}
+
+/** Finds the solution that clashes least with the board, or null if the puzzle has no solution. */
+function findClosestSolution(
+  puzzle: Puzzle,
+  board: Board,
+): { solution: Solution; clashes: Clashes } | null {
+  let closest: { solution: Solution; clashes: Clashes } | null = null;
   for (const solution of generateSolutions(puzzle)) {
     const clashes = findClashes(solution, board);
-    if (countClashes(clashes) === 0) {
-      return { clashes, finishedBoard: finishBoard(board, solution) };
-    }
     if (
-      fewestClashes === null ||
-      countClashes(clashes) < countClashes(fewestClashes)
+      closest === null ||
+      countClashes(clashes) < countClashes(closest.clashes)
     ) {
-      fewestClashes = clashes;
+      closest = { solution, clashes };
+    }
+    if (countClashes(clashes) === 0) {
+      break;
     }
   }
-  return fewestClashes === null
-    ? noSolutionProblem
-    : { clashes: fewestClashes, finishedBoard: null };
+  return closest;
 }
 
 /** Fills in any signs and line numbers that are missing, but only if every small number is there. */

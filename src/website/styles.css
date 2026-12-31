@@ -169,7 +169,8 @@ input.added {
   color: var(--added-ink);
 }
 
-input:focus-visible {
+input:focus-visible,
+input.selected {
   outline: 3px solid #1f6feb;
   outline-offset: -3px;
 }

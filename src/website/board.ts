@@ -13,6 +13,11 @@ export type CellEntries = {
 
 export type CellField = keyof CellEntries;
 
+/** A place that holds a number for the player to find: a small cell in the grid, or a place in the line. */
+export type NumberPlace =
+  | { cellIndex: number; field: "firstOperand" | "secondOperand" }
+  | { lineIndex: number };
+
 /** Anything not filled in yet is null. */
 export type BoardCell = { [Field in CellField]: CellEntries[Field] | null } & {
   /** Fields that were worked out from the others, so they change when the others do. */

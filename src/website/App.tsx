@@ -13,6 +13,7 @@ import type {
   BoardCell,
   CellEntries,
   CellField,
+  NumberPlace,
   Operation,
 } from "./board.ts";
 import type { Hint, SolvedBoard } from "./boardSolver.ts";
@@ -56,6 +57,7 @@ import type { UndoHistory } from "./undoHistory.ts";
 
 const correctSoFarMessage = "Everything you have filled in so far is correct.";
 const finishedMessage = "It's all correct!";
+const alreadyCorrectMessage = "That number is already correct.";
 
 type SolutionView = SolvedBoard & {
   solutionIndex: number;
@@ -97,6 +99,8 @@ export function App() {
   const [halfTypedView, setHalfTypedView] = useState<HalfTypedView | null>(
     null,
   );
+  /** The last number that the player selected, which stays selected while they press a button. */
+  const [selectedPlace, setSelectedPlace] = useState<NumberPlace | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [undoHistory, setUndoHistory] =
     useState<UndoHistory<OpenViews>>(emptyHistory);
@@ -279,6 +283,26 @@ export function App() {
     });
   }
 
+  function solveCell(place: NumberPlace) {
+    // A hint stays open, because it may still be true afterwards.
+    return runTaskBesidePanels(async () => {
+      const result = await runInBackground("findCorrectNumber", board, place);
+      if (typeof result !== "number") {
+        setMessage(result.problem);
+      } else if (result === findNumber(board, place)) {
+        setMessage(alreadyCorrectMessage);
+      } else if ("lineIndex" in place) {
+        changeBoard(changeLine(place.lineIndex, result), null);
+      } else {
+        const { cellIndex, field } = place;
+        const changedBoard = changeCell(cellIndex, (cell) =>
+          typeInCell(cell, field, result),
+        );
+        changeBoard(changedBoard, null);
+      }
+    });
+  }
+
   function clearEverything() {
     if (!isWorking) {
       replacePuzzle(createEmptyBoard());
@@ -295,6 +319,7 @@ export function App() {
   function replacePuzzle(newBoard: Board) {
     rememberBoardBefore(newBoard, null, { solutionView, showsPairChoices });
     unsolve();
+    setSelectedPlace(null);
     setBoard(newBoard);
   }
 
@@ -440,13 +465,16 @@ export function App() {
     });
   }
 
-  function selectCell(cellIndex: number) {
+  function selectCell(cellIndex: number, field: CellField) {
     setUndoHistory(finishEdit);
+    const isSmallNumber = field === "firstOperand" || field === "secondOperand";
+    setSelectedPlace(isSmallNumber ? { cellIndex, field } : null);
     highlightTappedCell(cellIndex);
   }
 
   function selectLineNumber(lineIndex: number) {
     setUndoHistory(finishEdit);
+    setSelectedPlace({ lineIndex });
     highlightTappedPair((pair) => pair.lineIndexes.includes(lineIndex));
   }
 
@@ -496,6 +524,8 @@ export function App() {
           onUnsolve={unsolve}
           canUndo={!isSolved && takeLastStep(undoHistory, board) !== null}
           onGetHint={getHint}
+          canSolveCell={isPuzzleStored && !isSolved && selectedPlace !== null}
+          onSolveCell={() => solveCell(selectedPlace!)}
           canCheck={isGridFilled && !isSolved}
           onCheck={check}
           onUndo={undo}
@@ -510,6 +540,7 @@ export function App() {
             enteredBoard={board}
             shownBoard={shownBoard}
             highlights={highlights}
+            selectedPlace={isSolved ? null : selectedPlace}
             clashes={clashes}
             isPuzzleStored={isPuzzleStored}
             isReadOnly={isReadOnly}
@@ -532,6 +563,7 @@ export function App() {
               !isSolved && halfTypedView?.board === board ? halfTypedView : null
             }
             highlights={highlights}
+            selectedPlace={isSolved ? null : selectedPlace}
             clashes={clashes}
             isReadOnly={isReadOnly}
             onType={typeInLine}
@@ -604,6 +636,12 @@ export function App() {
       )}
     </>
   );
+}
+
+function findNumber(board: Board, place: NumberPlace): number | null {
+  return "lineIndex" in place
+    ? board.line[place.lineIndex]
+    : board.cells[place.cellIndex][place.field];
 }
 
 function listShownPairs(
