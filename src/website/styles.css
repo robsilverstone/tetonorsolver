@@ -1,0 +1,753 @@
+:root {
+  --ink: #23292c;
+  --added-ink: #55636b;
+  --paper: #eceae6;
+  --cell: #f6f5f2;
+  --band: #3f5560;
+  --pair-highlight: #ffdf80;
+  --ruled-out-highlight: #f6c9b4;
+  --wrong-highlight: #ffc2c7;
+  /* On a phone, the steps get whatever space the grid and line leave. */
+  --steps-height: max(30vh, 100vh - 29rem);
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  padding: 0.5rem 0.75rem 0.75rem;
+  position: relative;
+  background: var(--band);
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+main {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.25rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+  background: var(--cell);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toolbar button {
+  flex: 1 1 auto;
+  padding: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.generate-menu {
+  display: flex;
+  flex: 1 1 auto;
+  position: relative;
+}
+
+/* This opens over the puzzle, so nothing moves out of the way. */
+.difficulties {
+  display: grid;
+  gap: 0.375rem;
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  min-width: 100%;
+  padding: 0.375rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+  background: var(--paper);
+}
+
+.slow-note {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
+
+/* On a phone this goes beside the title, which saves a row. */
+.undo-button {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.75rem;
+  min-width: 4rem;
+  min-height: 2.25rem;
+}
+
+.toolbar .main-button,
+.store-panel .main-button {
+  background: var(--pair-highlight);
+}
+
+.toolbar button:disabled {
+  border-color: #7d919b;
+  background: transparent;
+  color: #c9d3d8;
+  opacity: 1;
+}
+
+/* Each cell draws its own right and bottom walls, which stay equally thick however far the page is zoomed. */
+.grid,
+.line {
+  display: grid;
+  border: 0 solid var(--ink);
+}
+
+.grid {
+  grid-template-columns: repeat(4, 1fr);
+  border-width: 3px 0 0 3px;
+}
+
+.line {
+  grid-template-columns: repeat(8, 1fr);
+  margin-top: 0.75rem;
+  border-width: 2px 0 0 2px;
+}
+
+.cell {
+  min-width: 0;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  background: var(--cell);
+}
+
+/* Phones zoom in on inputs with text smaller than 1rem, so nothing goes below that. */
+input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+input.added {
+  color: var(--added-ink);
+}
+
+input:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: -3px;
+}
+
+.grid-number {
+  display: block;
+  height: 2.75rem;
+  font-size: clamp(1.6rem, 7.5vw, 2.75rem);
+  font-weight: 500;
+}
+
+.calculation {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px dashed var(--ink);
+}
+
+.calculation input {
+  height: 2.25rem;
+}
+
+.operation,
+.operation + input {
+  border-left: 2px dashed var(--ink);
+}
+
+/* This looks like the rest of the cell, and stretches to the height of the numbers beside it. */
+.operation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-width: 0 0 0 2px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.operation:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.operation:focus-visible {
+  outline: 3px solid #1f6feb;
+  outline-offset: -3px;
+}
+
+.operation-symbol {
+  width: clamp(0.75rem, 4vw, 1rem);
+  stroke: currentColor;
+  stroke-width: 1.75;
+  pointer-events: none;
+}
+
+.operation.added {
+  color: var(--added-ink);
+}
+
+.line-number {
+  height: calc(2.25rem + 2px);
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  background: var(--cell);
+}
+
+/* Sized so that two digits nearly fill a small cell on a phone, without touching its borders. */
+.calculation input,
+.line-number {
+  font-size: clamp(1rem, 6.4vw, 1.75rem);
+  letter-spacing: -0.04em;
+}
+
+/* Three digits are rare, so they are shown smaller instead of limiting the size of everything else. */
+.calculation input.most-digits,
+.line-number.most-digits {
+  font-size: clamp(1rem, 4.7vw, 1.25rem);
+  letter-spacing: -0.1em;
+}
+
+.highlight-pair {
+  background: var(--pair-highlight);
+}
+
+.highlight-ruled-out {
+  background: var(--ruled-out-highlight);
+}
+
+.wrong {
+  background: var(--wrong-highlight);
+}
+
+.pair-choices {
+  width: 100%;
+  border: 2px solid var(--ink);
+  border-collapse: collapse;
+  background: var(--cell);
+}
+
+.pair-choices tr + tr {
+  border-top: 2px solid var(--ink);
+}
+
+.pair-choices th {
+  width: 4rem;
+  border-right: 2px solid var(--ink);
+  font-size: 1.5rem;
+}
+
+.pair-choices td {
+  padding: 0.375rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* The steps show these as well, but not as buttons. */
+.choice {
+  width: 5.25rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+  background: var(--cell);
+  font-weight: normal;
+  text-align: center;
+}
+
+.choice.disabled {
+  opacity: 0.5;
+}
+
+.partner-number {
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+.choice-calculation {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px dashed;
+  font-size: 1.15rem;
+  line-height: 1.75rem;
+}
+
+.choice-calculation > span + span {
+  border-left: 2px dashed;
+}
+
+.choice-calculation .operation-symbol {
+  display: block;
+  width: 0.7rem;
+  height: 100%;
+  margin: auto;
+}
+
+.choice.paired:not(.highlight-pair) {
+  background: var(--band);
+  color: #fff;
+}
+
+.choice.highlight-pair {
+  background: var(--pair-highlight);
+}
+
+.choice.highlight-ruled-out {
+  border-color: #a33c1a;
+  background: var(--ruled-out-highlight);
+  opacity: 1;
+}
+
+/* On a phone this stays in view at the bottom, so that the puzzle can be seen at the same time. */
+.panel {
+  position: sticky;
+  bottom: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 2px solid var(--ink);
+  background: var(--cell);
+  line-height: 1.4;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hint-panel p {
+  margin: 0;
+}
+
+.store-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.store-panel p {
+  margin: 0;
+}
+
+.store-panel button {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+}
+
+.store-panel .store-problem {
+  margin-top: 0.5rem;
+  color: #a33c1a;
+  font-weight: 600;
+}
+
+.store-panel .store-check-result {
+  margin-top: 0.5rem;
+}
+
+.hint-introduction {
+  margin: 0;
+  padding: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.explanation {
+  padding: 0.75rem;
+  border-bottom: 1px solid #c9c6bf;
+}
+
+.explanation p {
+  margin: 0 0 0.5rem;
+}
+
+.explanation .choices {
+  margin-bottom: 0.75rem;
+}
+
+/* Some of these are headed by two grid numbers, which need more room. */
+.explanation .choice {
+  width: auto;
+  min-width: 5.25rem;
+}
+
+.explanation .partner-number {
+  padding: 0 0.5rem;
+}
+
+.answer {
+  margin-bottom: 1.25rem;
+}
+
+.answer h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.answer p {
+  margin-bottom: 0.25rem;
+}
+
+.techniques-used {
+  font-weight: bold;
+}
+
+.techniques-used ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.technique-name {
+  padding: 0.25rem 0;
+  color: var(--band);
+}
+
+.modal-layer {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 32rem);
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1rem;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal {
+  position: relative;
+  max-height: 100%;
+  padding: 1rem 1rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+  background: var(--cell);
+  line-height: 1.5;
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.modal h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+
+.modal h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.modal p {
+  margin: 0.75rem 0;
+}
+
+.modal ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.modal li {
+  margin-bottom: 1.25rem;
+}
+
+/* This stays in view, so nobody has to scroll to the end to find the way out. */
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #c9c6bf;
+  background: var(--cell);
+}
+
+.modal-footer button {
+  padding: 0.25rem 1rem;
+}
+
+.modal .picture-heading {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+/* The same walls as the real grid, with a smaller space for each calculation. */
+.picture-grid {
+  width: 13rem;
+  margin-top: 0.5rem;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.picture-grid .choice-calculation {
+  height: 1.125rem;
+}
+
+.picture-line {
+  display: flex;
+}
+
+.picture-row {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.picture-grid-number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  min-height: 2.5rem;
+  border: 3px solid var(--ink);
+  font-size: 1.4rem;
+}
+
+/* Five of these are slightly too wide for the smallest phones. */
+.grid-numbers-only .picture-grid-number {
+  flex-shrink: 1;
+}
+
+.picture-row .choice {
+  width: 4.5rem;
+}
+
+.picture-row .choice-calculation {
+  font-size: 1rem;
+}
+
+.choice.right {
+  background: var(--band);
+  color: #fff;
+}
+
+.choice.tried,
+.picture-entry.highlighted {
+  background: var(--pair-highlight);
+}
+
+/* A line from corner to corner, which does not rely on colour. */
+.choice.wrong,
+.picture-entry.used {
+  background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      #a33c1a calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    )
+    var(--ruled-out-highlight);
+}
+
+.picture-entry {
+  flex: 0 1 2.25rem;
+  height: 2.25rem;
+  margin-right: -2px;
+  border: 2px solid var(--ink);
+  font-size: 1.25rem;
+  line-height: 2rem;
+  text-align: center;
+}
+
+.picture-label {
+  margin-top: 0.5rem;
+}
+
+/* Quick tasks finish before this appears, so it does not flash up. */
+.working {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  animation: appear 0s 0.4s both;
+}
+
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--band);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+.steps-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--steps-height);
+  padding: 0;
+}
+
+/* Leaves space for the steps when the puzzle is scrolled into view. */
+.puzzle {
+  scroll-margin-bottom: var(--steps-height);
+}
+
+.solution-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.steps {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.step {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid #c9c6bf;
+  border-radius: 0;
+  font-weight: normal;
+  text-align: left;
+}
+
+.steps li:last-child .step {
+  border-bottom: 0;
+}
+
+.step strong {
+  display: block;
+}
+
+.step.highlighted {
+  background: var(--band);
+  color: #fff;
+}
+
+@media (min-width: 40rem) {
+  .toolbar button {
+    padding: 0.25rem 0.5rem;
+    font-size: 1rem;
+  }
+
+  .undo-button {
+    position: static;
+    min-height: 2.75rem;
+  }
+
+  .grid-number {
+    height: 4.5rem;
+  }
+
+  .calculation input {
+    height: 3rem;
+  }
+
+  .line-number {
+    height: calc(3rem + 2px);
+  }
+
+  .line {
+    grid-template-columns: repeat(16, 1fr);
+  }
+}
+
+@media (min-width: 62rem) {
+  main {
+    grid-template-columns: minmax(0, 38rem) minmax(0, 24rem);
+    align-items: start;
+    justify-content: center;
+    gap: 1.5rem;
+    max-width: none;
+    padding: 1.5rem;
+  }
+
+  .puzzle,
+  .pair-choices {
+    grid-column: 1;
+  }
+
+  .panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    top: 1.5rem;
+    bottom: auto;
+  }
+
+  .steps-panel {
+    max-height: calc(100vh - 9.5rem);
+  }
+
+  .puzzle {
+    scroll-margin-bottom: 0;
+  }
+}

@@ -1,0 +1,4365 @@
+[
+  {
+    "style": "blank line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      43, 258, 16, 350, 55, 39, 38, 390, 120, 96, 49, 43, 240, 28, 43, 190
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "blank line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [70, 49, 48, 18, 18, 72, 441, 19, 59, 468, 9, 17, 51, 66, 60, 189],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "blank line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      33, 190, 117, 24, 192, 44, 272, 29, 144, 406, 279, 420, 65, 40, 22, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "blank line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      165, 126, 169, 25, 26, 22, 26, 28, 46, 22, 121, 23, 108, 31, 23, 75
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "blank line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      12, 63, 32, 236, 240, 128, 190, 53, 50, 27, 18, 51, 160, 24, 29, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      165, 126, 169, 25, 26, 22, 26, 28, 46, 22, 121, 23, 108, 31, 23, 75
+    ],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      9,
+      null,
+      11,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      20, 29, 21, 75, 22, 30, 27, 225, 110, 34, 162, 31, 112, 182, 238, 33
+    ],
+    "line": [
+      1,
+      5,
+      6,
+      null,
+      9,
+      10,
+      null,
+      null,
+      null,
+      14,
+      null,
+      15,
+      null,
+      25,
+      null,
+      29
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      46, 162, 25, 23, 130, 32, 30, 121, 189, 34, 60, 33, 247, 22, 240, 31
+    ],
+    "line": [
+      null,
+      null,
+      5,
+      6,
+      9,
+      null,
+      11,
+      null,
+      null,
+      19,
+      null,
+      21,
+      null,
+      24,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [
+      25, 160, 24, 44, 24, 80, 140, 84, 19, 28, 20, 25, 27, 154, 144, 24
+    ],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      20,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      28, 154, 140, 100, 112, 52, 29, 21, 27, 20, 57, 25, 20, 84, 22, 23
+    ],
+    "line": [
+      null,
+      null,
+      3,
+      null,
+      null,
+      7,
+      null,
+      null,
+      10,
+      null,
+      19,
+      null,
+      null,
+      21,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      24, 20, 27, 28, 135, 112, 84, 24, 132, 95, 22, 23, 26, 88, 187, 26
+    ],
+    "line": [
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      11,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      null,
+      null,
+      26
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      21, 135, 33, 33, 242, 105, 24, 66, 26, 80, 230, 140, 25, 22, 24, 27
+    ],
+    "line": [
+      1,
+      null,
+      5,
+      7,
+      9,
+      10,
+      10,
+      11,
+      null,
+      15,
+      null,
+      null,
+      22,
+      22,
+      null,
+      26
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      32, 150, 23, 108, 31, 121, 130, 30, 22, 231, 116, 23, 24, 31, 189, 33
+    ],
+    "line": [
+      1,
+      4,
+      null,
+      null,
+      null,
+      10,
+      11,
+      null,
+      null,
+      null,
+      null,
+      21,
+      23,
+      null,
+      27,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [21, 247, 51, 21, 121, 30, 20, 31, 33, 20, 81, 108, 20, 22, 32, 62],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      20,
+      null,
+      null,
+      31
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [34, 132, 24, 28, 80, 34, 20, 264, 21, 23, 63, 68, 24, 96, 93, 21],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      17,
+      null,
+      null,
+      22,
+      null,
+      31
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      189, 105, 161, 22, 182, 175, 32, 30, 20, 26, 84, 33, 120, 30, 180, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      7,
+      null,
+      9,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      23,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      26, 34, 33, 180, 28, 29, 28, 147, 21, 210, 264, 120, 50, 27, 266, 22
+    ],
+    "line": [
+      1,
+      2,
+      6,
+      null,
+      10,
+      12,
+      null,
+      null,
+      15,
+      18,
+      19,
+      20,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      120, 168, 27, 162, 31, 34, 29, 33, 26, 26, 33, 30, 225, 210, 32, 189
+    ],
+    "line": [
+      null,
+      1,
+      null,
+      null,
+      null,
+      7,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      32
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [27, 110, 72, 38, 110, 72, 23, 31, 90, 21, 27, 27, 21, 72, 22, 210],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      21,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [
+      20, 150, 32, 120, 31, 195, 29, 156, 220, 25, 19, 90, 180, 23, 28, 21
+    ],
+    "line": [
+      null,
+      null,
+      6,
+      null,
+      9,
+      10,
+      null,
+      null,
+      13,
+      15,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      132, 126, 95, 28, 240, 28, 23, 180, 25, 27, 25, 24, 84, 96, 31, 96
+    ],
+    "line": [
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      18,
+      null,
+      null,
+      24,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [26, 156, 132, 80, 23, 120, 48, 29, 28, 25, 30, 31, 32, 60, 24, 26],
+    "line": [
+      1,
+      null,
+      2,
+      null,
+      null,
+      6,
+      6,
+      null,
+      null,
+      null,
+      20,
+      20,
+      null,
+      24,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      28, 23, 20, 29, 22, 154, 22, 25, 100, 120, 23, 19, 88, 26, 75, 120
+    ],
+    "line": [
+      null,
+      null,
+      3,
+      null,
+      5,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null,
+      22,
+      22,
+      null,
+      25
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [
+      120, 26, 231, 112, 23, 42, 32, 104, 40, 21, 22, 112, 25, 144, 32, 23
+    ],
+    "line": [
+      null,
+      2,
+      4,
+      null,
+      7,
+      8,
+      null,
+      null,
+      13,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [
+      156, 96, 189, 33, 168, 26, 32, 22, 66, 30, 216, 25, 22, 21, 31, 25
+    ],
+    "line": [
+      null,
+      1,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      24,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [
+      54, 130, 29, 21, 23, 175, 32, 30, 33, 225, 200, 272, 138, 34, 33, 104
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      13,
+      null,
+      null,
+      null,
+      null,
+      25,
+      25,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      20, 27, 54, 288, 34, 120, 20, 140, 23, 182, 21, 288, 33, 34, 36, 19
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      18,
+      18,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [27, 120, 22, 62, 112, 168, 32, 28, 27, 31, 33, 28, 29, 29, 26, 29],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [
+      31, 108, 220, 31, 21, 90, 33, 27, 44, 28, 160, 168, 24, 26, 162, 32
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      27,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [91, 152, 21, 126, 120, 26, 85, 27, 25, 26, 20, 90, 27, 23, 22, 22],
+    "line": [
+      1,
+      1,
+      null,
+      5,
+      null,
+      6,
+      7,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      100, 22, 26, 20, 27, 38, 29, 23, 165, 105, 26, 21, 27, 28, 22, 126
+    ],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      21,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      72, 120, 24, 33, 23, 144, 90, 140, 23, 26, 22, 126, 27, 23, 24, 120
+    ],
+    "line": [
+      1,
+      3,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      null,
+      null,
+      null,
+      30
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      120, 34, 30, 220, 168, 114, 33, 23, 60, 32, 32, 25, 252, 225, 34, 31
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      20,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [
+      31, 120, 31, 21, 20, 30, 168, 34, 144, 210, 150, 26, 25, 198, 31, 29
+    ],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      22,
+      24,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [25, 60, 27, 171, 26, 26, 168, 48, 135, 24, 28, 24, 26, 25, 26, 32],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      31, 34, 120, 29, 40, 76, 31, 198, 242, 120, 23, 23, 22, 130, 33, 208
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      22,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      25, 20, 31, 110, 19, 100, 21, 30, 225, 30, 25, 144, 84, 29, 26, 34
+    ],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [23, 25, 24, 48, 120, 96, 23, 144, 24, 135, 26, 44, 20, 26, 84, 22],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+      8,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      22,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      102, 24, 29, 31, 84, 168, 168, 25, 120, 144, 25, 31, 30, 23, 144, 34
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      17,
+      null,
+      24,
+      24,
+      null,
+      30
+    ]
+  },
+  {
+    "style": "close sums",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      161, 144, 160, 31, 189, 33, 25, 26, 30, 34, 270, 225, 30, 30, 31, 84
+    ],
+    "line": [
+      1,
+      null,
+      null,
+      7,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "full line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      43, 258, 16, 350, 55, 39, 38, 390, 120, 96, 49, 43, 240, 28, 43, 190
+    ],
+    "line": [3, 4, 5, 5, 6, 8, 11, 13, 14, 24, 25, 30, 30, 38, 40, 43]
+  },
+  {
+    "style": "full line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      240, 481, 54, 189, 50, 440, 34, 175, 370, 32, 66, 47, 31, 464, 150, 46
+    ],
+    "line": [6, 6, 7, 7, 8, 10, 10, 13, 25, 25, 27, 37, 37, 40, 44, 58]
+  },
+  {
+    "style": "full line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [70, 49, 48, 18, 18, 72, 441, 19, 59, 468, 9, 17, 51, 66, 60, 189],
+    "line": [1, 1, 1, 3, 3, 6, 7, 8, 9, 12, 18, 39, 48, 59, 63, 63]
+  },
+  {
+    "style": "full line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      38, 20, 276, 204, 52, 91, 252, 372, 49, 240, 444, 35, 29, 32, 420, 43
+    ],
+    "line": [7, 8, 10, 12, 12, 12, 12, 13, 14, 17, 18, 23, 30, 31, 37, 42]
+  },
+  {
+    "style": "full line",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      165, 126, 169, 25, 26, 22, 26, 28, 46, 22, 121, 23, 108, 31, 23, 75
+    ],
+    "line": [1, 2, 3, 4, 9, 11, 11, 11, 13, 13, 14, 15, 22, 23, 25, 27]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [
+      24, 31, 198, 280, 140, 38, 312, 63, 442, 37, 392, 336, 336, 43, 47, 37
+    ],
+    "line": [
+      7,
+      8,
+      null,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      21,
+      null,
+      null,
+      24,
+      null,
+      null,
+      56
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      300, 35, 243, 66, 17, 476, 464, 54, 329, 308, 70, 52, 48, 36, 51, 451
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      38, 378, 360, 180, 51, 462, 192, 221, 26, 30, 280, 43, 144, 47, 53, 28
+    ],
+    "line": [
+      null,
+      7,
+      null,
+      null,
+      null,
+      10,
+      null,
+      17,
+      null,
+      18,
+      null,
+      null,
+      null,
+      40,
+      null,
+      45
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      30, 144, 400, 280, 51, 357, 276, 38, 38, 35, 231, 40, 43, 406, 468, 58
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      12,
+      null,
+      14,
+      17,
+      null,
+      23,
+      null,
+      28,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      42, 43, 52, 99, 40, 448, 64, 44, 240, 450, 352, 288, 360, 20, 34, 384
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      10,
+      11,
+      12,
+      null,
+      null,
+      24,
+      null,
+      null,
+      null,
+      36,
+      null,
+      56
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      168, 41, 29, 270, 36, 420, 240, 270, 33, 39, 288, 34, 378, 36, 41, 203
+    ],
+    "line": [
+      7,
+      8,
+      9,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      21,
+      null,
+      null,
+      24,
+      null,
+      29,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      336, 32, 15, 56, 282, 18, 156, 351, 90, 37, 38, 72, 48, 330, 19, 53
+    ],
+    "line": [
+      6,
+      null,
+      6,
+      7,
+      8,
+      null,
+      null,
+      10,
+      12,
+      14,
+      15,
+      null,
+      24,
+      26,
+      39,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      39, 232, 66, 32, 464, 270, 500, 37, 220, 47, 60, 396, 45, 246, 44, 459
+    ],
+    "line": [
+      null,
+      null,
+      8,
+      null,
+      10,
+      null,
+      12,
+      17,
+      null,
+      null,
+      29,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      28, 120, 46, 176, 147, 27, 54, 297, 38, 192, 42, 273, 368, 26, 360, 38
+    ],
+    "line": [
+      null,
+      6,
+      null,
+      7,
+      null,
+      null,
+      11,
+      null,
+      18,
+      20,
+      20,
+      null,
+      32,
+      33,
+      null,
+      46
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      42, 364, 58, 276, 441, 41, 41, 52, 259, 258, 400, 49, 310, 360, 59, 44
+    ],
+    "line": [
+      null,
+      null,
+      7,
+      7,
+      9,
+      10,
+      12,
+      null,
+      null,
+      null,
+      31,
+      null,
+      43,
+      46,
+      49,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      351, 408, 49, 41, 418, 45, 46, 32, 40, 490, 330, 252, 266, 192, 41, 33
+    ],
+    "line": [
+      null,
+      8,
+      null,
+      12,
+      12,
+      13,
+      null,
+      null,
+      21,
+      22,
+      24,
+      27,
+      null,
+      34,
+      35,
+      38
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      432, 342, 43, 30, 450, 350, 40, 47, 216, 37, 14, 43, 49, 351, 336, 45
+    ],
+    "line": [
+      null,
+      7,
+      9,
+      10,
+      12,
+      13,
+      16,
+      16,
+      null,
+      null,
+      null,
+      25,
+      27,
+      27,
+      null,
+      38
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [
+      41, 464, 420, 41, 45, 154, 468, 55, 25, 364, 336, 61, 37, 40, 450, 330
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      null,
+      null,
+      21,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "large numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      30, 280, 47, 192, 26, 399, 64, 288, 160, 41, 43, 225, 462, 375, 40, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      16,
+      null,
+      null,
+      22,
+      null,
+      32,
+      40,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      40, 28, 28, 96, 48, 19, 14, 90, 480, 46, 300, 40, 240, 32, 26, 192
+    ],
+    "line": [
+      2,
+      4,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      27, 48, 24, 21, 480, 108, 80, 108, 288, 12, 180, 36, 21, 26, 41, 46
+    ],
+    "line": [
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      12,
+      12,
+      16,
+      null,
+      null,
+      24,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      80, 90, 45, 216, 30, 48, 40, 22, 33, 216, 24, 144, 42, 324, 21, 19
+    ],
+    "line": [
+      null,
+      3,
+      4,
+      6,
+      null,
+      6,
+      null,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null,
+      36,
+      36
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      10, 39, 33, 72, 22, 240, 270, 27, 162, 39, 14, 360, 25, 32, 270, 24
+    ],
+    "line": [
+      2,
+      null,
+      null,
+      null,
+      null,
+      9,
+      12,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      30
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [45, 22, 13, 36, 72, 96, 36, 34, 20, 18, 17, 26, 240, 48, 20, 64],
+    "line": [
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+      9,
+      null,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      12, 72, 18, 9, 120, 24, 288, 25, 144, 26, 32, 27, 135, 22, 256, 36
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      24
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [39, 20, 72, 9, 12, 360, 18, 20, 11, 24, 25, 96, 120, 150, 29, 22],
+    "line": [
+      2,
+      3,
+      4,
+      5,
+      null,
+      6,
+      null,
+      8,
+      null,
+      null,
+      12,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [
+      42, 150, 33, 288, 25, 46, 35, 320, 13, 216, 270, 36, 36, 30, 144, 480
+    ],
+    "line": [
+      3,
+      null,
+      null,
+      9,
+      10,
+      12,
+      null,
+      16,
+      null,
+      16,
+      null,
+      20,
+      null,
+      30,
+      30,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [
+      192, 32, 32, 144, 240, 32, 216, 42, 240, 40, 38, 72, 17, 256, 38, 72
+    ],
+    "line": [
+      2,
+      4,
+      6,
+      null,
+      8,
+      8,
+      null,
+      null,
+      16,
+      16,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      21, 30, 25, 72, 41, 32, 96, 11, 180, 200, 60, 38, 18, 144, 108, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      9,
+      null,
+      null,
+      10,
+      null,
+      16,
+      20,
+      null,
+      null,
+      36,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [23, 150, 90, 48, 36, 8, 60, 25, 28, 180, 19, 14, 6, 16, 180, 40],
+    "line": [
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      18,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      144, 270, 30, 35, 14, 150, 160, 28, 300, 33, 24, 20, 120, 96, 26, 25
+    ],
+    "line": [
+      null,
+      6,
+      6,
+      8,
+      8,
+      10,
+      null,
+      null,
+      15,
+      null,
+      null,
+      18,
+      null,
+      20,
+      null,
+      24
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [384, 40, 320, 48, 36, 16, 10, 26, 24, 15, 64, 36, 108, 20, 54, 21],
+    "line": [2, 2, null, 6, 6, 8, 8, 9, null, 12, null, 16, 18, null, 24, null]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [12, 14, 35, 40, 300, 24, 72, 108, 32, 240, 17, 31, 96, 60, 36, 22],
+    "line": [
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      null,
+      16,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [29, 225, 72, 27, 18, 25, 180, 12, 17, 10, 18, 30, 11, 30, 36, 12],
+    "line": [
+      null,
+      2,
+      3,
+      null,
+      null,
+      null,
+      6,
+      null,
+      9,
+      null,
+      9,
+      null,
+      15,
+      15,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [21, 7, 180, 100, 90, 17, 30, 12, 25, 10, 28, 23, 29, 27, 90, 180],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      12, 27, 360, 12, 96, 22, 30, 28, 120, 144, 32, 23, 13, 42, 40, 192
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+      8,
+      null,
+      12,
+      null,
+      null,
+      null,
+      null,
+      null,
+      30
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [15, 24, 36, 20, 9, 16, 10, 24, 24, 18, 8, 18, 10, 80, 80, 8],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [60, 72, 72, 16, 90, 17, 21, 10, 72, 80, 24, 27, 80, 18, 18, 23],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [13, 13, 28, 54, 50, 15, 40, 384, 36, 36, 15, 15, 180, 30, 29, 96],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [20, 38, 13, 35, 12, 300, 24, 240, 11, 18, 13, 40, 80, 11, 18, 36],
+    "line": [
+      null,
+      null,
+      null,
+      4,
+      5,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      20,
+      30
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [17, 12, 48, 11, 24, 240, 72, 38, 10, 24, 18, 45, 32, 16, 324, 14],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      8,
+      null,
+      8,
+      null,
+      null,
+      null,
+      12,
+      null,
+      null,
+      36
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [21, 60, 54, 30, 15, 80, 24, 10, 18, 14, 9, 225, 32, 18, 45, 23],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      16,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [12, 19, 20, 13, 90, 144, 28, 27, 90, 23, 36, 24, 96, 20, 36, 180],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      9,
+      null,
+      null,
+      12,
+      12,
+      12,
+      null,
+      18,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [
+      144, 22, 48, 30, 11, 216, 17, 432, 360, 28, 38, 72, 26, 96, 42, 24
+    ],
+    "line": [
+      2,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      18,
+      18,
+      null,
+      null,
+      null,
+      36
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [80, 11, 10, 38, 80, 17, 72, 30, 18, 11, 24, 27, 24, 25, 24, 72],
+    "line": [
+      null,
+      2,
+      null,
+      3,
+      null,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null,
+      24,
+      36
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 7,
+    "grid": [19, 21, 15, 54, 36, 60, 60, 29, 19, 19, 324, 90, 16, 180, 90, 10],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      9,
+      null,
+      null,
+      null,
+      null,
+      15,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      288, 36, 72, 17, 72, 44, 180, 28, 432, 192, 38, 42, 11, 18, 30, 13
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      10,
+      12,
+      null,
+      18,
+      null,
+      null,
+      null,
+      36
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [32, 31, 192, 80, 18, 11, 27, 24, 32, 240, 28, 72, 18, 72, 180, 12],
+    "line": [
+      null,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      12,
+      15,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [25, 10, 24, 144, 16, 40, 24, 135, 13, 48, 48, 144, 14, 40, 30, 10],
+    "line": [
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "many factors",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [12, 144, 40, 100, 20, 9, 14, 20, 26, 25, 10, 24, 13, 25, 24, 48],
+    "line": [
+      null,
+      null,
+      2,
+      null,
+      4,
+      null,
+      5,
+      5,
+      null,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      43, 258, 16, 350, 55, 39, 38, 390, 120, 96, 49, 43, 240, 28, 43, 190
+    ],
+    "line": [
+      3,
+      4,
+      null,
+      6,
+      6,
+      8,
+      null,
+      13,
+      14,
+      24,
+      null,
+      30,
+      30,
+      null,
+      null,
+      43
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [70, 49, 48, 18, 18, 72, 441, 19, 59, 468, 9, 17, 51, 66, 60, 189],
+    "line": [
+      1,
+      1,
+      null,
+      null,
+      4,
+      6,
+      null,
+      8,
+      null,
+      12,
+      null,
+      39,
+      null,
+      59,
+      63,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      468, 266, 330, 63, 41, 36, 342, 37, 275, 400, 61, 288, 33, 54, 480, 52
+    ],
+    "line": [
+      6,
+      6,
+      9,
+      null,
+      13,
+      14,
+      15,
+      16,
+      null,
+      null,
+      25,
+      null,
+      40,
+      48,
+      52,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      165, 126, 169, 25, 26, 22, 26, 28, 46, 22, 121, 23, 108, 31, 23, 75
+    ],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      10,
+      null,
+      11,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      12, 63, 32, 236, 240, 128, 190, 53, 50, 27, 18, 51, 160, 24, 29, 28
+    ],
+    "line": [
+      null,
+      2,
+      null,
+      5,
+      null,
+      8,
+      null,
+      9,
+      10,
+      null,
+      16,
+      null,
+      20,
+      48,
+      50,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      20, 29, 21, 75, 22, 30, 27, 225, 110, 34, 162, 31, 112, 182, 238, 33
+    ],
+    "line": [
+      1,
+      5,
+      6,
+      null,
+      10,
+      10,
+      null,
+      null,
+      null,
+      14,
+      null,
+      15,
+      null,
+      25,
+      null,
+      29
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      26, 460, 253, 34, 44, 29, 43, 495, 43, 56, 480, 450, 486, 153, 190, 45
+    ],
+    "line": [
+      9,
+      null,
+      null,
+      null,
+      18,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "no solution",
+    "solutionCount": 0,
+    "hardestLevel": null,
+    "grid": [
+      46, 162, 25, 23, 130, 32, 30, 121, 189, 34, 60, 33, 247, 22, 240, 31
+    ],
+    "line": [
+      null,
+      null,
+      5,
+      7,
+      9,
+      null,
+      11,
+      null,
+      null,
+      19,
+      null,
+      21,
+      null,
+      24,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [
+      42, 150, 33, 288, 25, 46, 35, 320, 13, 216, 270, 36, 36, 30, 144, 480
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      10,
+      12,
+      null,
+      null,
+      null,
+      16,
+      null,
+      null,
+      null,
+      30,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [
+      192, 32, 32, 144, 240, 32, 216, 42, 240, 40, 38, 72, 17, 256, 38, 72
+    ],
+    "line": [
+      2,
+      4,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      16,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 4,
+    "hardestLevel": null,
+    "grid": [60, 72, 72, 16, 90, 17, 21, 10, 72, 80, 24, 27, 80, 18, 18, 23],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [
+      41, 464, 420, 41, 45, 154, 468, 55, 25, 364, 336, 61, 37, 40, 450, 330
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      21,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [
+      189, 105, 161, 22, 182, 175, 32, 30, 20, 26, 84, 33, 120, 30, 180, 28
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      7,
+      null,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [23, 150, 90, 48, 36, 8, 60, 25, 28, 180, 19, 14, 6, 16, 180, 40],
+    "line": [
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      18,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 2,
+    "hardestLevel": null,
+    "grid": [16, 15, 22, 96, 140, 28, 12, 20, 13, 26, 36, 19, 8, 6, 88, 24],
+    "line": [
+      null,
+      null,
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      11,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 3,
+    "hardestLevel": null,
+    "grid": [
+      54, 130, 29, 21, 23, 175, 32, 30, 33, 225, 200, 272, 138, 34, 33, 104
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      13,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 3,
+    "hardestLevel": null,
+    "grid": [
+      20, 27, 54, 288, 34, 120, 20, 140, 23, 182, 21, 288, 33, 34, 36, 19
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      18,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 4,
+    "hardestLevel": null,
+    "grid": [
+      100, 22, 26, 20, 27, 38, 29, 23, 165, 105, 26, 21, 27, 28, 22, 126
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 3,
+    "hardestLevel": null,
+    "grid": [
+      31, 108, 220, 31, 21, 90, 33, 27, 44, 28, 160, 168, 24, 26, 162, 32
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      27,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 3,
+    "hardestLevel": null,
+    "grid": [
+      24, 31, 198, 280, 140, 38, 312, 63, 442, 37, 392, 336, 336, 43, 47, 37
+    ],
+    "line": [
+      7,
+      null,
+      null,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      21,
+      null,
+      null,
+      null,
+      null,
+      null,
+      56
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 6,
+    "hardestLevel": null,
+    "grid": [
+      105, 38, 14, 37, 165, 70, 384, 10, 9, 108, 39, 252, 21, 48, 26, 38
+    ],
+    "line": [
+      null,
+      null,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      64
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 8,
+    "hardestLevel": null,
+    "grid": [7, 22, 14, 240, 12, 16, 64, 8, 21, 20, 24, 32, 12, 80, 15, 40],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 6,
+    "hardestLevel": null,
+    "grid": [140, 15, 13, 15, 9, 14, 7, 10, 36, 8, 14, 20, 12, 10, 24, 21],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 6,
+    "hardestLevel": null,
+    "grid": [
+      34, 168, 26, 108, 225, 144, 30, 24, 26, 96, 210, 120, 28, 31, 29, 30
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 16,
+    "hardestLevel": null,
+    "grid": [72, 18, 22, 11, 9, 42, 17, 30, 10, 13, 16, 15, 56, 18, 40, 14],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "several solutions",
+    "solutionCount": 6,
+    "hardestLevel": null,
+    "grid": [9, 7, 8, 6, 120, 22, 18, 36, 6, 7, 14, 77, 78, 15, 19, 12],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      7,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [26, 15, 20, 7, 18, 9, 84, 11, 20, 126, 19, 20, 12, 10, 23, 96],
+    "line": [
+      null,
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      12,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [18, 16, 55, 30, 65, 19, 12, 18, 56, 20, 9, 70, 80, 10, 11, 15],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      10,
+      null,
+      13,
+      14
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [14, 15, 66, 18, 144, 24, 80, 14, 21, 14, 15, 17, 26, 48, 13, 104],
+    "line": [
+      null,
+      1,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      11,
+      null,
+      null,
+      null,
+      null,
+      13,
+      14
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [14, 130, 6, 22, 26, 14, 11, 48, 23, 42, 117, 12, 8, 13, 33, 169],
+    "line": [
+      null,
+      null,
+      null,
+      4,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      13,
+      null,
+      13,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [8, 9, 19, 17, 22, 112, 12, 52, 99, 10, 18, 9, 35, 16, 70, 20],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [55, 18, 70, 23, 14, 11, 20, 112, 22, 99, 130, 10, 19, 65, 9, 16],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      5,
+      null,
+      8,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [36, 13, 17, 36, 13, 15, 36, 72, 11, 22, 16, 10, 30, 12, 117, 30],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [26, 100, 132, 25, 154, 84, 91, 20, 11, 19, 24, 20, 23, 15, 11, 28],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [12, 27, 182, 11, 17, 4, 14, 169, 11, 45, 70, 4, 8, 26, 7, 28],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [39, 20, 126, 11, 23, 19, 12, 5, 16, 24, 84, 6, 32, 8, 4, 12],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [
+      112, 11, 23, 18, 22, 66, 11, 17, 132, 28, 18, 169, 72, 117, 26, 22
+    ],
+    "line": [
+      null,
+      null,
+      6,
+      6,
+      7,
+      null,
+      null,
+      9,
+      11,
+      null,
+      null,
+      null,
+      13,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 2,
+    "grid": [10, 52, 17, 27, 36, 98, 21, 24, 8, 6, 11, 10, 182, 9, 13, 11],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [16, 15, 22, 96, 140, 28, 12, 20, 13, 26, 36, 19, 8, 6, 88, 24],
+    "line": [
+      null,
+      2,
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      11,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [17, 72, 6, 17, 20, 66, 9, 11, 35, 24, 13, 7, 8, 14, 12, 96],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      8,
+      null,
+      null,
+      11,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [11, 26, 24, 7, 5, 14, 6, 15, 8, 15, 26, 10, 8, 9, 18, 169],
+    "line": [1, 1, 2, 2, 2, 2, 3, null, 5, 5, null, null, null, 13, 13, null]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [22, 17, 117, 17, 22, 17, 17, 10, 70, 42, 11, 72, 72, 30, 21, 117],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      7,
+      null,
+      8,
+      null,
+      9,
+      null,
+      9,
+      null,
+      10,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [17, 15, 12, 42, 12, 13, 27, 182, 27, 27, 56, 9, 20, 17, 72, 30],
+    "line": [
+      null,
+      null,
+      3,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [56, 36, 20, 24, 25, 154, 11, 15, 12, 18, 44, 8, 15, 154, 9, 25],
+    "line": [
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [13, 12, 7, 99, 78, 12, 20, 36, 169, 26, 20, 22, 20, 19, 12, 99],
+    "line": [
+      2,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      13,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [13, 70, 14, 36, 2, 17, 10, 1, 21, 20, 20, 42, 9, 99, 19, 24],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      3,
+      4,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [84, 16, 48, 33, 16, 20, 18, 14, 12, 9, 15, 72, 20, 8, 8, 19],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      4,
+      null,
+      4,
+      null,
+      5,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [18, 104, 10, 9, 56, 30, 12, 15, 20, 21, 108, 11, 21, 8, 9, 11],
+    "line": [
+      1,
+      1,
+      2,
+      null,
+      null,
+      null,
+      6,
+      null,
+      8,
+      null,
+      null,
+      9,
+      10,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [15, 19, 16, 28, 12, 16, 56, 14, 10, 48, 8, 7, 8, 11, 70, 18],
+    "line": [
+      1,
+      null,
+      1,
+      2,
+      null,
+      4,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      14,
+      14,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 7,
+    "grid": [16, 48, 11, 10, 24, 14, 3, 24, 72, 9, 45, 14, 4, 18, 140, 10],
+    "line": [
+      1,
+      null,
+      null,
+      3,
+      null,
+      null,
+      5,
+      6,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      12,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [27, 12, 28, 30, 16, 7, 13, 14, 36, 11, 12, 18, 6, 15, 9, 8],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      4,
+      4,
+      null,
+      6,
+      null,
+      null,
+      9,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": null,
+    "grid": [15, 18, 8, 96, 9, 36, 36, 18, 72, 24, 11, 10, 144, 20, 12, 12],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      6,
+      null,
+      6,
+      8,
+      null,
+      null,
+      null,
+      12,
+      12,
+      null,
+      12
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [143, 84, 13, 20, 8, 14, 24, 30, 7, 121, 9, 12, 10, 22, 9, 11],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      5,
+      6,
+      null,
+      null,
+      null,
+      null,
+      11,
+      11,
+      null,
+      null,
+      13,
+      14
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [30, 9, 13, 32, 8, 12, 35, 22, 7, 112, 10, 18, 12, 11, 36, 9],
+    "line": [
+      1,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [12, 23, 182, 8, 27, 13, 13, 36, 36, 12, 126, 15, 12, 36, 7, 6],
+    "line": [
+      1,
+      null,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      9,
+      12,
+      null,
+      13,
+      null,
+      14
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [13, 28, 4, 24, 5, 24, 14, 30, 10, 11, 169, 196, 13, 11, 26, 30],
+    "line": [
+      null,
+      1,
+      null,
+      3,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      13,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [21, 9, 28, 20, 84, 18, 19, 11, 16, 10, 70, 12, 7, 19, 10, 10],
+    "line": [
+      null,
+      null,
+      2,
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [8, 11, 7, 30, 8, 12, 6, 15, 7, 12, 24, 56, 8, 7, 12, 13],
+    "line": [
+      1,
+      null,
+      2,
+      null,
+      null,
+      null,
+      3,
+      null,
+      4,
+      null,
+      6,
+      null,
+      7,
+      8,
+      8,
+      10
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [26, 22, 15, 22, 121, 120, 144, 48, 14, 24, 22, 13, 14, 13, 40, 14],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      null,
+      8,
+      null,
+      10,
+      11,
+      null,
+      11,
+      null,
+      12,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 7,
+    "grid": [140, 15, 13, 15, 9, 14, 7, 10, 36, 8, 14, 20, 12, 10, 24, 21],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      3,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [24, 33, 36, 20, 12, 14, 7, 11, 10, 15, 64, 9, 8, 16, 6, 10],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      3,
+      4,
+      4,
+      null,
+      null,
+      6,
+      null,
+      null,
+      8,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [8, 56, 15, 6, 9, 7, 4, 12, 5, 11, 21, 12, 10, 104, 10, 7],
+    "line": [
+      1,
+      null,
+      null,
+      2,
+      3,
+      null,
+      null,
+      null,
+      null,
+      null,
+      7,
+      null,
+      8,
+      null,
+      null,
+      13
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": null,
+    "grid": [60, 14, 9, 18, 12, 24, 11, 28, 8, 45, 17, 10, 11, 10, 24, 16],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      6,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [8, 21, 19, 8, 10, 10, 18, 12, 90, 10, 16, 11, 9, 30, 7, 56],
+    "line": [
+      null,
+      1,
+      null,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [20, 12, 8, 7, 70, 6, 10, 9, 17, 10, 7, 7, 6, 5, 8, 6],
+    "line": [
+      null,
+      null,
+      1,
+      null,
+      null,
+      null,
+      2,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      10
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [48, 49, 8, 33, 16, 7, 8, 50, 15, 9, 20, 6, 12, 14, 32, 14],
+    "line": [
+      1,
+      null,
+      null,
+      null,
+      4,
+      4,
+      4,
+      5,
+      null,
+      null,
+      null,
+      7,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": 8,
+    "grid": [14, 20, 7, 10, 21, 12, 10, 11, 7, 8, 12, 22, 9, 20, 24, 13],
+    "line": [
+      1,
+      1,
+      null,
+      2,
+      2,
+      3,
+      null,
+      null,
+      null,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": null,
+    "grid": [8, 6, 6, 19, 8, 78, 15, 7, 14, 7, 8, 6, 40, 7, 6, 7],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": null,
+    "grid": [11, 13, 12, 8, 24, 30, 144, 14, 80, 16, 18, 9, 56, 15, 40, 10],
+    "line": [
+      null,
+      null,
+      null,
+      4,
+      null,
+      6,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "small numbers",
+    "solutionCount": 1,
+    "hardestLevel": null,
+    "grid": [10, 12, 8, 10, 81, 15, 10, 8, 7, 8, 18, 9, 7, 12, 16, 16],
+    "line": [
+      1,
+      null,
+      2,
+      2,
+      null,
+      3,
+      null,
+      null,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      43, 258, 16, 350, 55, 39, 38, 390, 120, 96, 49, 43, 240, 28, 43, 190
+    ],
+    "line": [
+      3,
+      4,
+      null,
+      5,
+      6,
+      8,
+      null,
+      13,
+      14,
+      24,
+      null,
+      30,
+      30,
+      null,
+      null,
+      43
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [70, 49, 48, 18, 18, 72, 441, 19, 59, 468, 9, 17, 51, 66, 60, 189],
+    "line": [
+      1,
+      1,
+      null,
+      null,
+      3,
+      6,
+      null,
+      8,
+      null,
+      12,
+      null,
+      39,
+      null,
+      59,
+      63,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 1,
+    "grid": [117, 324, 18, 75, 54, 45, 45, 72, 15, 41, 22, 42, 60, 310, 20, 32],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      12, 63, 32, 236, 240, 128, 190, 53, 50, 27, 18, 51, 160, 24, 29, 28
+    ],
+    "line": [
+      null,
+      2,
+      null,
+      4,
+      null,
+      8,
+      null,
+      9,
+      10,
+      null,
+      16,
+      null,
+      20,
+      48,
+      50,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      235, 432, 13, 52, 240, 23, 52, 38, 387, 30, 51, 13, 42, 43, 130, 494
+    ],
+    "line": [
+      null,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      null,
+      13,
+      13,
+      16,
+      null,
+      null,
+      38,
+      43,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      441, 52, 31, 340, 37, 272, 32, 15, 70, 33, 8, 414, 53, 108, 55, 231
+    ],
+    "line": [
+      null,
+      null,
+      4,
+      5,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      20,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      68, 29, 32, 63, 207, 45, 34, 33, 480, 168, 236, 3, 240, 230, 2, 18
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      48, 12, 448, 45, 42, 70, 432, 112, 13, 126, 287, 23, 37, 44, 296, 32
+    ],
+    "line": [
+      null,
+      2,
+      4,
+      null,
+      null,
+      9,
+      null,
+      null,
+      null,
+      18,
+      null,
+      null,
+      28,
+      null,
+      null,
+      41
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [21, 128, 330, 11, 78, 43, 45, 57, 296, 18, 9, 104, 29, 36, 6, 110],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      185, 448, 45, 64, 51, 96, 35, 42, 128, 108, 21, 270, 66, 12, 22, 416
+    ],
+    "line": [
+      null,
+      5,
+      null,
+      null,
+      6,
+      7,
+      8,
+      null,
+      12,
+      13,
+      16,
+      32,
+      null,
+      45,
+      56,
+      64
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      39, 19, 25, 34, 90, 80, 154, 273, 21, 90, 16, 31, 408, 168, 46, 24
+    ],
+    "line": [
+      null,
+      4,
+      6,
+      null,
+      null,
+      null,
+      null,
+      12,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 0,
+    "grid": [
+      21, 124, 372, 51, 64, 35, 216, 68, 390, 12, 43, 378, 54, 188, 39, 33
+    ],
+    "line": [
+      2,
+      null,
+      4,
+      null,
+      null,
+      7,
+      null,
+      null,
+      18,
+      null,
+      21,
+      24,
+      null,
+      null,
+      null,
+      62
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [
+      156, 25, 27, 23, 168, 72, 17, 23, 42, 28, 26, 60, 126, 132, 43, 59
+    ],
+    "line": [
+      1,
+      null,
+      1,
+      null,
+      null,
+      null,
+      null,
+      null,
+      12,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 4,
+    "grid": [
+      22, 40, 495, 236, 62, 54, 16, 175, 55, 21, 104, 432, 63, 39, 40, 64
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      5,
+      8,
+      8,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      54,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [
+      11, 63, 180, 29, 59, 180, 28, 24, 24, 180, 45, 266, 270, 24, 63, 11
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 6,
+    "grid": [
+      42, 209, 17, 210, 17, 42, 231, 440, 189, 32, 30, 416, 42, 54, 29, 66
+    ],
+    "line": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      14,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      26,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 3,
+    "grid": [66, 50, 42, 96, 43, 300, 14, 24, 22, 25, 35, 23, 13, 336, 40, 156],
+    "line": [
+      null,
+      2,
+      null,
+      null,
+      null,
+      null,
+      null,
+      8,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [35, 38, 240, 259, 250, 32, 34, 39, 44, 18, 34, 65, 33, 64, 60, 19],
+    "line": [
+      1,
+      null,
+      null,
+      2,
+      4,
+      null,
+      7,
+      10,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "style": "standard",
+    "solutionCount": 1,
+    "hardestLevel": 5,
+    "grid": [60, 34, 38, 37, 39, 11, 171, 10, 21, 280, 24, 28, 70, 38, 360, 19],
+    "line": [
+      null,
+      null,
+      3,
+      4,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+]

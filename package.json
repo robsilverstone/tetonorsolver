@@ -1,0 +1,21 @@
+{
+  "name": "tetonorsolver",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "generate": "node src/main.ts generate",
+    "solve": "node src/main.ts solve",
+    "dev": "vite",
+    "update-puzzle-cache": "node src/updatePuzzleCache.ts",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
