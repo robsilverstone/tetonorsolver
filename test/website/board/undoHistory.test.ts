@@ -25,7 +25,7 @@ function record(
 ) {
   return recordStep(
     history,
-    { board: createBoardWith(lineNumber), closedViews: views ?? null },
+    { board: createBoardWith(lineNumber), views: views ?? null },
     edit,
   );
 }
@@ -68,8 +68,12 @@ test("skips steps that would not change anything", () => {
 
 test("keeps what was open before the puzzle was replaced", () => {
   const history = record(emptyHistory, 38, null, "table");
-  assert.equal(
-    takeLastStep(history, createEmptyBoard())?.step.closedViews,
-    "table",
-  );
+  assert.equal(takeLastStep(history, createEmptyBoard())?.step.views, "table");
+});
+
+test("undoing can close a view without changing the board", () => {
+  const history = record(emptyHistory, 38, null, "nothing open");
+  const undone = takeLastStep(history, createBoardWith(38));
+  assert.equal(undone?.step.views, "nothing open");
+  assert.equal(undone?.history.steps.length, 0);
 });

@@ -18,7 +18,11 @@ const headingStyle = {
   color: "white",
   fontSize: "0.8rem",
 };
-const rowStyle = { gap: "0.25rem" };
+const toolbarStyle = {
+  padding: "0.5rem 0.75rem",
+  background: "var(--main)",
+};
+const rowStyle = { display: "flex", flexWrap: "wrap", gap: "0.25rem" };
 const buttonStyle = {
   flex: "none",
   minHeight: "0",
@@ -30,9 +34,9 @@ const buttonStyle = {
 export function DevToolbar({ onChoose }: DevToolbarProps) {
   const levels = [...new Set(techniquePuzzles.map(({ level }) => level))];
   return (
-    <>
+    <div style={toolbarStyle}>
       <p style={headingStyle}>Kinds of explanation, and the step to look at</p>
-      <div class="toolbar" style={rowStyle}>
+      <div style={rowStyle}>
         {explanationPuzzles.map((puzzle) => (
           <PuzzleButton
             key={puzzle.name}
@@ -48,7 +52,7 @@ export function DevToolbar({ onChoose }: DevToolbarProps) {
       {levels.map((level) => (
         <TechniqueRow key={level} level={level} onChoose={onChoose} />
       ))}
-    </>
+    </div>
   );
 }
 
@@ -60,7 +64,7 @@ function TechniqueRow({
   return (
     <>
       <p style={headingStyle}>Level {level}</p>
-      <div class="toolbar" style={rowStyle}>
+      <div style={rowStyle}>
         {puzzles.map((puzzle) => (
           <PuzzleButton
             key={puzzle.name}

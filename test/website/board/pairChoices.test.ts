@@ -5,11 +5,14 @@ import { haveSameNumbers } from "../../../src/puzzle/puzzle.ts";
 import type { LineEntry, Puzzle } from "../../../src/puzzle/puzzle.ts";
 import {
   cellFields,
+  clearEntries,
   createBoardFromPuzzle,
   findGivenLine,
 } from "../../../src/website/board/board.ts";
 import type { Board, CellEntries } from "../../../src/website/board/board.ts";
 import {
+  isFinished,
+  layOutPlacedPairs,
   listPairChoices,
   selectPair,
   unpairCell,
@@ -304,4 +307,60 @@ test("pairs up copies of the same number one at a time", () => {
     ),
   );
   assert.deepEqual(fours.line, Array(16).fill(2));
+});
+
+/** Fills in the whole board from the puzzle's first solution. */
+function finish(puzzle: Puzzle): Board {
+  const emptyBoard = createBoardFromPuzzle(puzzle);
+  const [solution] = findAllSolutions(puzzle);
+  return addPairsToBoard(emptyBoard, layOutSolution(solution, emptyBoard)!);
+}
+
+test("a pair is laid out where the player has put it", () => {
+  assert.deepEqual(layOutPlacedPairs(board), []);
+  const started = enter(CELL_WITH_38, {
+    firstOperand: 24,
+    operation: "+",
+    secondOperand: 14,
+  });
+  // The puzzle's own line has a 24, but the player has not added the 14 yet.
+  assert.deepEqual(layOutPlacedPairs(started), [
+    {
+      ...pairMaking38And336,
+      sumCell: CELL_WITH_38,
+      productCell: CELL_WITH_336,
+      lineIndexes: [examplePuzzle.line.indexOf(24)],
+    },
+  ]);
+});
+
+test("pairs that share a number each have their own copy in the line", () => {
+  const lineIndexes = layOutPlacedPairs(finish(puzzleOfFours)).flatMap(
+    (pair) => pair.lineIndexes,
+  );
+  assert.equal(new Set(lineIndexes).size, 16);
+});
+
+test("a board is finished only when every cell is right", () => {
+  const puzzles = [examplePuzzle, puzzleOfFours, puzzleWithManySolutions];
+  for (const puzzle of puzzles) {
+    const finished = finish(puzzle);
+    assert.ok(isFinished(finished));
+    assert.ok(!isFinished(createBoardFromPuzzle(puzzle)));
+    for (const lineIndex of finished.line.keys()) {
+      const { line } = finished;
+      assert.ok(!isFinished({ ...finished, line: line.with(lineIndex, null) }));
+      assert.ok(!isFinished({ ...finished, line: line.with(lineIndex, 99) }));
+    }
+    for (const [cellIndex, cell] of finished.cells.entries()) {
+      for (const change of [{ operation: null }, { firstOperand: 99 }]) {
+        const cells = finished.cells.with(cellIndex, { ...cell, ...change });
+        assert.ok(!isFinished({ ...finished, cells }));
+      }
+    }
+  }
+});
+
+test("clearing the entries leaves only the puzzle", () => {
+  assert.deepEqual(clearEntries(finish(examplePuzzle)), board);
 });

@@ -31,6 +31,8 @@ export type Board = {
   givenLine: LineEntry[] | null;
   /** Line numbers that were worked out from the pairs, so they change when the pairs do. */
   deducedLineIndexes: number[];
+  /** How difficult the puzzle is, if the site made it. */
+  difficultyName?: string;
   /** A technique to use wherever possible, to review it while developing the site. */
   showcasedTechnique?: string;
 };
@@ -59,6 +61,16 @@ export function createBoardFromPuzzle({ grid, line }: Puzzle): Board {
     cells: grid.map(createCell),
     line,
     givenLine: line,
+    deducedLineIndexes: [],
+  };
+}
+
+/** Goes back to the puzzle as it was given. */
+export function clearEntries(board: Board): Board {
+  return {
+    ...board,
+    cells: board.cells.map(({ gridNumber }) => createCell(gridNumber)),
+    line: board.givenLine ?? board.line,
     deducedLineIndexes: [],
   };
 }

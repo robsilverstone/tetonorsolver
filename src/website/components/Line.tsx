@@ -22,6 +22,10 @@ type LineProps = {
   /** What checking the puzzle found, or null if it has not been checked. */
   clashes: Clashes | null;
   isReadOnly: boolean;
+  /** The places that belong to the puzzle itself, and not to the player's answer. */
+  puzzleIndexes: number[];
+  /** The places that can't be changed, because the site made the puzzle. */
+  lockedIndexes: number[];
   onType: (lineIndex: number, value: number) => void;
   onDelete: (lineIndex: number, value: number | null) => void;
   onSelect: (lineIndex: number) => void;
@@ -37,6 +41,8 @@ export function Line(props: LineProps) {
     selectedPlace,
     clashes,
     isReadOnly,
+    puzzleIndexes,
+    lockedIndexes,
     onType,
     onDelete,
     onSelect,
@@ -46,8 +52,9 @@ export function Line(props: LineProps) {
     <section class="line" aria-label="Bottom strip">
       {shownLine.map((entry, lineIndex) => {
         const isHalfTyped = halfTypedNumber?.lineIndex === lineIndex;
-        const addedClass =
-          enteredLine[lineIndex] === null && !isHalfTyped ? "added" : "";
+        const puzzleClass = puzzleIndexes.includes(lineIndex)
+          ? "puzzle-number"
+          : "";
         const highlightClass = highlights.lineIndexes.includes(lineIndex)
           ? "highlight-pair"
           : "";
@@ -67,10 +74,10 @@ export function Line(props: LineProps) {
             range={findRangeBetweenNeighbours(enteredLine, lineIndex)}
             label={`Bottom strip number ${lineIndex + 1}`}
             className={
-              `line-number ${addedClass} ${highlightClass} ` +
+              `line-number ${puzzleClass} ${highlightClass} ` +
               `${selectedClass} ${wrongClass}`
             }
-            isReadOnly={isReadOnly}
+            isReadOnly={isReadOnly || lockedIndexes.includes(lineIndex)}
             onType={(value) => onType(lineIndex, value)}
             onDelete={(value) => onDelete(lineIndex, value)}
             onSelect={() => onSelect(lineIndex)}

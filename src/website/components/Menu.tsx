@@ -1,13 +1,23 @@
+import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { difficulties } from "../../puzzle/difficulty.ts";
-import type { Difficulty } from "../../puzzle/difficulty.ts";
 
-type GenerateMenuProps = {
-  onGenerate: (difficulty: Difficulty) => void;
+type MenuProps = {
+  /** What the button that opens the menu shows. */
+  buttonContents: ComponentChildren;
+  /** Describes the button to a screen reader, if its contents are not enough. */
+  buttonLabel?: string;
+  /** Names the list of options for a screen reader. */
+  label: string;
+  className: string;
+  isDisabled?: boolean;
+  /** The buttons in the menu. Pressing any of them closes it. */
+  children: ComponentChildren;
 };
 
-/** A button that opens a list of difficulties. Choosing one asks for a new puzzle. */
-export function GenerateMenu({ onGenerate }: GenerateMenuProps) {
+/** A button that opens a list of options. */
+export function Menu(props: MenuProps) {
+  const { buttonContents, buttonLabel, label } = props;
+  const { className, isDisabled, children } = props;
   const [isOpen, setIsOpen] = useState(false);
   const menuElement = useRef<HTMLDivElement>(null);
   const mainButton = useRef<HTMLButtonElement>(null);
@@ -37,35 +47,26 @@ export function GenerateMenu({ onGenerate }: GenerateMenuProps) {
     };
   }, [isOpen]);
 
-  function choose(difficulty: Difficulty) {
-    setIsOpen(false);
-    onGenerate(difficulty);
-  }
-
   return (
-    <div class="generate-menu" ref={menuElement}>
+    <div class={`menu ${className}`} ref={menuElement}>
       <button
         type="button"
         ref={mainButton}
+        disabled={isDisabled}
+        aria-label={buttonLabel}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
       >
-        Generate random puzzle
+        {buttonContents}
       </button>
       {isOpen && (
-        <div class="difficulties" role="group" aria-label="Difficulty">
-          {difficulties.map((difficulty) => (
-            <button
-              key={difficulty.name}
-              type="button"
-              onClick={() => choose(difficulty)}
-            >
-              {difficulty.name}
-              {difficulty.isSlowToFind && (
-                <span class="slow-note">Can take a while to find</span>
-              )}
-            </button>
-          ))}
+        <div
+          class="menu-options"
+          role="group"
+          aria-label={label}
+          onClick={() => setIsOpen(false)}
+        >
+          {children}
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 import {
+  PAIR_COUNT,
   findDifferentPairs,
   findPlacementsInGrid,
   haveSameNumbers,
@@ -20,6 +21,7 @@ import {
   canShowCalculation,
   countFilledFields,
 } from "../solving/solutionLayout.ts";
+import type { PairLayout } from "../solving/solutionLayout.ts";
 
 export type ChoiceState = "paired" | "unpaired" | "disabled";
 
@@ -83,6 +85,37 @@ export function listPairChoices(
       });
     return [{ cellIndex, gridNumber, choices }];
   });
+}
+
+/** Finds where each pair on the board is, including any of its numbers that are already in the line. */
+export function layOutPlacedPairs(board: Board): PairLayout[] {
+  const unusedLineNumbers = [...board.line];
+  function takeLineIndexes(numbers: number[]): number[] {
+    return numbers.flatMap((number) => {
+      const lineIndex = unusedLineNumbers.indexOf(number);
+      if (lineIndex === -1) {
+        return [];
+      }
+      unusedLineNumbers[lineIndex] = null;
+      return [lineIndex];
+    });
+  }
+  return findPlacedPairs(board).map((placement) => ({
+    ...placement,
+    lineIndexes: takeLineIndexes(listPairNumbers([placement])),
+  }));
+}
+
+/** Checks whether every cell is filled in correctly. */
+export function isFinished(board: Board): boolean {
+  const pairs = layOutPlacedPairs(board);
+  const givenLine = findGivenLine(board);
+  return (
+    board.cells.every(isComplete) &&
+    pairs.length === PAIR_COUNT &&
+    pairs.every(({ lineIndexes }) => lineIndexes.length === 2) &&
+    givenLine.every((entry, index) => entry === board.givenLine?.[index])
+  );
 }
 
 /** Writes the pair into its two grid cells, and into the line where it is certain. */

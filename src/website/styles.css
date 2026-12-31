@@ -1,14 +1,17 @@
 :root {
-  --ink: #23292c;
-  --added-ink: #55636b;
-  --paper: #eceae6;
-  --cell: #f6f5f2;
-  --band: #3f5560;
-  --pair-highlight: #ffdf80;
-  --ruled-out-highlight: #f6c9b4;
-  --wrong-highlight: #ffc2c7;
-  /* On a phone, the steps get whatever space the grid and line leave. */
-  --steps-height: max(30vh, 100vh - 29rem);
+  /* The yellow is opposite the blue on the colour wheel, and the greys have a little of the blue in them. */
+  --main: #2456d3;
+  --ink: #1b2236;
+  --paper: #e9edf6;
+  --cell: #fbfcff;
+  --divider: #c3cbdd;
+  --pair-highlight: #ffdb5c;
+  --selected-highlight: #bcd0ff;
+  /* For anything that is wrong or ruled out. */
+  --rejected-highlight: #ffbac7;
+  --rejected-ink: #b0173f;
+  /* On a phone, the steps get whatever space the puzzle and its buttons leave. */
+  --steps-height: max(26vh, 100vh - 31.25rem);
   font-family: Georgia, "Times New Roman", serif;
   color: var(--ink);
   background: var(--paper);
@@ -25,17 +28,61 @@ body {
   margin: 0;
 }
 
+/* This wins over any other rule about how something is laid out. */
+[hidden] {
+  display: none !important;
+}
+
 header {
-  padding: 0.5rem 0.75rem 0.75rem;
-  position: relative;
-  background: var(--band);
+  display: flex;
+  align-items: stretch;
+  padding: 0 0.75rem;
+  background: var(--main);
 }
 
 h1 {
-  margin: 0 0 0.5rem;
+  margin: 0;
   color: #fff;
   font-size: 1.5rem;
-  line-height: 1.2;
+  line-height: 3rem;
+}
+
+/* The divider after the title stops short of the top and bottom of the header. */
+.modes {
+  display: flex;
+  position: relative;
+  margin-left: 0.75rem;
+  padding-left: 0.375rem;
+}
+
+.modes::before {
+  content: "";
+  position: absolute;
+  top: 0.625rem;
+  bottom: 0.625rem;
+  left: 0;
+  width: 1px;
+  background: var(--divider);
+}
+
+.mode {
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #dde5f8;
+  font-size: clamp(0.8rem, 4vw, 1rem);
+  white-space: nowrap;
+}
+
+.mode[aria-current="true"] {
+  box-shadow: inset 0 -4px var(--pair-highlight);
+  color: #fff;
+}
+
+.mode:focus-visible {
+  outline: 3px solid var(--pair-highlight);
+  outline-offset: -3px;
 }
 
 main {
@@ -64,31 +111,18 @@ button:disabled {
   cursor: default;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.toolbar button {
-  flex: 1 1 auto;
-  padding: 0.25rem;
-  font-size: 0.85rem;
-}
-
-.generate-menu {
+.menu {
   display: flex;
   flex: 1 1 auto;
   position: relative;
 }
 
 /* This opens over the puzzle, so nothing moves out of the way. */
-.difficulties {
+.menu-options {
   display: grid;
   gap: 0.375rem;
   position: absolute;
   z-index: 1;
-  top: calc(100% + 0.375rem);
   right: 0;
   min-width: 100%;
   padding: 0.375rem;
@@ -97,31 +131,71 @@ button:disabled {
   background: var(--paper);
 }
 
-.slow-note {
+.difficulty-menu {
+  width: max-content;
+  /* Closer to the puzzle than the usual gap. */
+  margin-bottom: -0.25rem;
+}
+
+.difficulty-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.difficulty-menu .menu-options {
+  top: calc(100% + 0.375rem);
+  right: auto;
+  left: 0;
+  width: max-content;
+}
+
+/* This opens upwards, because on a phone there may be no room below. */
+.action-menu .menu-options {
+  bottom: calc(100% + 0.375rem);
+  width: 11rem;
+}
+
+.menu-note {
   display: block;
   font-size: 0.8rem;
   font-weight: normal;
 }
 
-/* On a phone this goes beside the title, which saves a row. */
-.undo-button {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.75rem;
-  min-width: 4rem;
-  min-height: 2.25rem;
+.puzzle-actions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: 0.5rem;
 }
 
-.toolbar .main-button,
+.puzzle-actions > button,
+.action-menu > button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .store-panel .main-button {
   background: var(--pair-highlight);
-}
-
-.toolbar button:disabled {
-  border-color: #7d919b;
-  background: transparent;
-  color: #c9d3d8;
-  opacity: 1;
 }
 
 /* Each cell draws its own right and bottom walls, which stay equally thick however far the page is zoomed. */
@@ -165,13 +239,18 @@ input {
   touch-action: manipulation;
 }
 
-input.added {
-  color: var(--added-ink);
+/* The puzzle's own numbers stand out from the player's answers. */
+.grid-number,
+.puzzle-number {
+  color: var(--main);
 }
 
+/* The outline only appears in high contrast modes, which hide background colours. */
 input:focus-visible,
-input.selected {
-  outline: 3px solid #1f6feb;
+input.selected,
+.operation:focus-visible {
+  background-color: var(--selected-highlight);
+  outline: 3px solid transparent;
   outline-offset: -3px;
 }
 
@@ -192,9 +271,21 @@ input.selected {
   height: 2.25rem;
 }
 
+/* Thirds of a cell get rounded down, which can leave a white gap beside the wall. This is just enough to close it. */
+.calculation input:last-child {
+  width: calc(100% + 0.05px);
+}
+
+/* Each dashed line belongs to the cell on its right, so without this that cell's colour would fill the gaps in the line. */
 .operation,
 .operation + input {
   border-left: 2px dashed var(--ink);
+  background-clip: padding-box;
+}
+
+/* Between two coloured cells, a gap in the line would look like a white stripe. */
+:is(.wrong, .selected) + :is(.wrong, .selected) {
+  background-clip: border-box;
 }
 
 /* This looks like the rest of the cell, and stretches to the height of the numbers beside it. */
@@ -207,7 +298,7 @@ input.selected {
   padding: 0;
   border-width: 0 0 0 2px;
   border-radius: 0;
-  background: transparent;
+  background-color: transparent;
 }
 
 .operation:disabled {
@@ -215,20 +306,11 @@ input.selected {
   cursor: default;
 }
 
-.operation:focus-visible {
-  outline: 3px solid #1f6feb;
-  outline-offset: -3px;
-}
-
 .operation-symbol {
   width: clamp(0.75rem, 4vw, 1rem);
   stroke: currentColor;
   stroke-width: 1.75;
   pointer-events: none;
-}
-
-.operation.added {
-  color: var(--added-ink);
 }
 
 .line-number {
@@ -257,11 +339,11 @@ input.selected {
 }
 
 .highlight-ruled-out {
-  background: var(--ruled-out-highlight);
+  background: var(--rejected-highlight);
 }
 
 .wrong {
-  background: var(--wrong-highlight);
+  background-color: var(--rejected-highlight);
 }
 
 .pair-choices {
@@ -332,7 +414,7 @@ input.selected {
 }
 
 .choice.paired:not(.highlight-pair) {
-  background: var(--band);
+  background: var(--main);
   color: #fff;
 }
 
@@ -341,8 +423,8 @@ input.selected {
 }
 
 .choice.highlight-ruled-out {
-  border-color: #a33c1a;
-  background: var(--ruled-out-highlight);
+  border-color: var(--rejected-ink);
+  background: var(--rejected-highlight);
   opacity: 1;
 }
 
@@ -383,7 +465,7 @@ input.selected {
 
 .store-panel .store-problem {
   margin-top: 0.5rem;
-  color: #a33c1a;
+  color: var(--rejected-ink);
   font-weight: 600;
 }
 
@@ -399,7 +481,7 @@ input.selected {
 
 .explanation {
   padding: 0.75rem;
-  border-bottom: 1px solid #c9c6bf;
+  border-bottom: 1px solid var(--divider);
 }
 
 .explanation p {
@@ -445,7 +527,7 @@ input.selected {
 
 .technique-name {
   padding: 0.25rem 0;
-  color: var(--band);
+  color: var(--main);
 }
 
 .modal-layer {
@@ -518,7 +600,7 @@ input.selected {
   bottom: 0;
   margin: 0 -1rem;
   padding: 0.75rem 1rem;
-  border-top: 1px solid #c9c6bf;
+  border-top: 1px solid var(--divider);
   background: var(--cell);
 }
 
@@ -578,7 +660,7 @@ input.selected {
 }
 
 .choice.right {
-  background: var(--band);
+  background: var(--main);
   color: #fff;
 }
 
@@ -593,10 +675,10 @@ input.selected {
   background: linear-gradient(
       to top right,
       transparent calc(50% - 1px),
-      #a33c1a calc(50% - 1px) calc(50% + 1px),
+      var(--rejected-ink) calc(50% - 1px) calc(50% + 1px),
       transparent calc(50% + 1px)
     )
-    var(--ruled-out-highlight);
+    var(--rejected-highlight);
 }
 
 .picture-entry {
@@ -624,7 +706,7 @@ input.selected {
 .spinner {
   width: 1.5rem;
   height: 1.5rem;
-  border: 3px solid var(--band);
+  border: 3px solid var(--main);
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -675,7 +757,7 @@ input.selected {
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-bottom: 1px solid #c9c6bf;
+  border-bottom: 1px solid var(--divider);
   border-radius: 0;
   font-weight: normal;
   text-align: left;
@@ -690,19 +772,16 @@ input.selected {
 }
 
 .step.highlighted {
-  background: var(--band);
+  background: var(--main);
   color: #fff;
 }
 
 @media (min-width: 40rem) {
-  .toolbar button {
-    padding: 0.25rem 0.5rem;
+  .puzzle-actions > button,
+  .action-menu > button {
+    flex-direction: row;
+    gap: 0.5rem;
     font-size: 1rem;
-  }
-
-  .undo-button {
-    position: static;
-    min-height: 2.75rem;
   }
 
   .grid-number {
@@ -732,6 +811,11 @@ input.selected {
     padding: 1.5rem;
   }
 
+  .difficulty-menu {
+    margin-bottom: -1rem;
+  }
+
+  .difficulty-menu,
   .puzzle,
   .pair-choices {
     grid-column: 1;
@@ -742,6 +826,11 @@ input.selected {
     grid-row: 1 / span 2;
     top: 1.5rem;
     bottom: auto;
+  }
+
+  /* Lines up with the puzzle, not with the difficulty above it. */
+  .difficulty-menu ~ .panel {
+    grid-row: 2 / span 2;
   }
 
   .steps-panel {

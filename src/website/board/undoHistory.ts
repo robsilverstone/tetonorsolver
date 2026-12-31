@@ -1,10 +1,10 @@
 import { isStillOnBoard } from "./board.ts";
 import type { Board } from "./board.ts";
 
-/** What to go back to. Views are whatever was open around the board, for changes that close them. */
+/** What to go back to. Views are whatever was open around the board, for steps that open or close something. */
 export type UndoStep<Views> = {
   board: Board;
-  closedViews: Views | null;
+  views: Views | null;
 };
 
 export type UndoHistory<Views> = {
@@ -48,6 +48,7 @@ export function takeLastStep<Views>(
   let stepIndex = history.steps.length - 1;
   while (
     stepIndex >= 0 &&
+    history.steps[stepIndex].views === null &&
     haveSameEntries(history.steps[stepIndex].board, currentBoard)
   ) {
     stepIndex--;

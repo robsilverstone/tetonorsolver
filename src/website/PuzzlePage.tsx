@@ -1,0 +1,708 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { difficulties } from "../puzzle/difficulty.ts";
+import type { Difficulty } from "../puzzle/difficulty.ts";
+import type { NumberPair, Puzzle } from "../puzzle/puzzle.ts";
+import {
+  createBoardFromPuzzle,
+  clearEntries,
+  createEmptyBoard,
+  findGivenLine,
+  incompleteGridProblem,
+  isComplete,
+  isStillOnBoard,
+} from "./board/board.ts";
+import type {
+  Board,
+  CellEntries,
+  CellField,
+  NumberPlace,
+  Operation,
+} from "./board/board.ts";
+import {
+  changeCell,
+  changeLine,
+  fillInNumber,
+  findNumber,
+  fitsBetweenNeighbours,
+} from "./board/boardEdits.ts";
+import {
+  changeOperation,
+  deleteFromCell,
+  typeInCell,
+} from "./board/cellDeduction.ts";
+import {
+  listPairChoices,
+  selectPair,
+  unpairCell,
+  isFinished,
+  layOutPlacedPairs,
+} from "./board/pairChoices.ts";
+import type { ChoiceState } from "./board/pairChoices.ts";
+import {
+  emptyHistory,
+  finishEdit,
+  haveSameEntries,
+  recordStep,
+  takeLastStep,
+} from "./board/undoHistory.ts";
+import type { UndoHistory } from "./board/undoHistory.ts";
+import { Grid } from "./components/Grid.tsx";
+import { HintPanel } from "./components/HintPanel.tsx";
+import { Line } from "./components/Line.tsx";
+import type { HalfTypedNumber } from "./components/Line.tsx";
+import { PairChoicesTable } from "./components/PairChoicesTable.tsx";
+import { StepsPanel } from "./components/StepsPanel.tsx";
+import { StorePuzzlePanel } from "./components/StorePuzzlePanel.tsx";
+import { PuzzleActions } from "./components/PuzzleActions.tsx";
+import { DifficultyMenu } from "./components/DifficultyMenu.tsx";
+import { DevToolbar } from "./devPuzzles/DevToolbar.tsx";
+import { TechniqueModal } from "./explanations/TechniqueModal.tsx";
+import {
+  highlightHint,
+  highlightPairs,
+  noHighlights,
+} from "./solving/highlights.ts";
+import type { Highlights } from "./solving/highlights.ts";
+import type { Hint } from "./solving/hintWriter.ts";
+import { runInBackground } from "./solving/puzzleWorkerClient.ts";
+import { readRecentGrids, rememberGrid } from "./solving/recentGrids.ts";
+import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
+import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
+import {
+  highlightSolution,
+  listRuledOutPairs,
+  listShownPairs,
+} from "./solving/solutionView.ts";
+import type { SolutionView } from "./solving/solutionView.ts";
+
+const correctSoFarMessage = "Everything you have filled in so far is correct.";
+const finishedMessage = "It's all correct!";
+const alreadyCorrectMessage = "That number is already correct.";
+
+/** The difficulty of the first random puzzle, before the player chooses one. */
+const firstDifficulty = difficulties.find(({ name }) => name === "Medium")!;
+
+type HintView = {
+  /** The board that the hint was worked out from. */
+  board: Board;
+  hint: Hint;
+  /** The part of the hint that was last pressed. */
+  highlightedPartIndex: number;
+};
+
+type HalfTypedView = HalfTypedNumber & {
+  /** The board without the number. Any other change to the board abandons the number. */
+  board: Board;
+};
+
+/** What is showing around the puzzle, which Undo can bring back or close. */
+type OpenViews = {
+  solutionView: SolutionView | null;
+  wantsPairChoices: boolean;
+  hintView: HintView | null;
+  clashes: Clashes | null;
+};
+
+/** Something that the player tapped, to see what it is paired with. */
+type TappedPlace = { cellIndex: number } | { lineIndex: number };
+
+type PuzzlePageProps = {
+  /** Whether the site makes the puzzles, so the player can only fill in the empty cells. */
+  isForRandomPuzzles: boolean;
+  isHidden: boolean;
+  /** What is being worked out in the background, or null if nothing is. */
+  workingMessage: string | null;
+  onWorkingMessageChange: (workingMessage: string | null) => void;
+};
+
+/** A puzzle, with everything for solving it. */
+export function PuzzlePage({
+  isForRandomPuzzles,
+  isHidden,
+  workingMessage,
+  onWorkingMessageChange,
+}: PuzzlePageProps) {
+  const [board, setBoard] = useState(createEmptyBoard);
+  const [wantsPairChoices, setWantsPairChoices] = useState(false);
+  const [solutionView, setSolutionView] = useState<SolutionView | null>(null);
+  const [hintView, setHintView] = useState<HintView | null>(null);
+  /** What checking the board found, until the player does anything else. */
+  const [clashes, setClashes] = useState<Clashes | null>(null);
+  const [halfTypedView, setHalfTypedView] = useState<HalfTypedView | null>(
+    null,
+  );
+  /** The last number that the player selected, which stays selected while they press a button. */
+  const [selectedPlace, setSelectedPlace] = useState<NumberPlace | null>(null);
+  /** The place whose pair is highlighted, until something else needs highlighting. */
+  const [tappedPlace, setTappedPlace] = useState<TappedPlace | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [undoHistory, setUndoHistory] =
+    useState<UndoHistory<OpenViews>>(emptyHistory);
+  /** The technique that is being explained, or null if none is. */
+  const [openTechnique, setOpenTechnique] = useState<string | null>(null);
+  const puzzleElement = useRef<HTMLDivElement>(null);
+
+  const shownPairs =
+    solutionView === null ? [] : listShownPairs(solutionView, board);
+  const shownBoard = addPairsToBoard(board, shownPairs);
+  const ruledOutPairs =
+    solutionView === null ? [] : listRuledOutPairs(solutionView);
+  const highlights = findHighlights();
+
+  const isPuzzleStored = board.givenLine !== null;
+  // Undoing can go back to before the puzzle was stored, and then there is nothing to show yet.
+  const showsPairChoices = wantsPairChoices && isPuzzleStored;
+  const isSolved = solutionView !== null;
+  const hasHint = hintView !== null;
+  const isChecked = clashes !== null;
+  const isAllCorrect = isChecked && countClashes(clashes) === 0;
+  const correctMessage = board.cells.every(isComplete)
+    ? finishedMessage
+    : correctSoFarMessage;
+  const checkResult = isAllCorrect ? correctMessage : null;
+  const isGridFilled = board.cells.every(
+    ({ gridNumber }) => gridNumber !== null,
+  );
+  const isWorking = workingMessage !== null;
+  const isReadOnly = isSolved || isWorking;
+  const openViews = { solutionView, wantsPairChoices, hintView, clashes };
+  // Until the puzzle is stored, everything in the line is part of it.
+  const givenLine = findGivenLine(board);
+  const puzzleLineIndexes = [...givenLine.keys()].filter(
+    (lineIndex) => !isPuzzleStored || givenLine[lineIndex] !== null,
+  );
+  const lockedLineIndexes = isForRandomPuzzles ? puzzleLineIndexes : [];
+  const canSolveCell =
+    selectedPlace !== null &&
+    !(
+      "lineIndex" in selectedPlace &&
+      lockedLineIndexes.includes(selectedPlace.lineIndex)
+    );
+
+  // On a phone the buttons fill much of the screen, so this makes sure the puzzle can be seen.
+  const stageIndex = solutionView?.stageIndex;
+  useEffect(() => {
+    if (isSolved || hasHint || isChecked) {
+      puzzleElement.current?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
+    }
+  }, [isSolved, stageIndex, hasHint, isChecked]);
+
+  // This waits until the player wants a random puzzle, to save their battery.
+  const needsFirstPuzzle = isForRandomPuzzles && !isPuzzleStored;
+  useEffect(() => {
+    if (needsFirstPuzzle && !isHidden) {
+      generate(firstDifficulty);
+    }
+  }, [isHidden]);
+
+  function findHighlights(): Highlights {
+    if (solutionView !== null) {
+      return highlightSolution(solutionView, shownPairs);
+    }
+    const tappedPair = findTappedPair(board, tappedPlace);
+    if (tappedPair !== undefined) {
+      return highlightPairs([tappedPair]);
+    }
+    return hintView === null
+      ? noHighlights
+      : highlightHint(
+          hintView.hint.parts[hintView.highlightedPartIndex],
+          board,
+        );
+  }
+
+  function closePanels() {
+    setSolutionView(null);
+    setHintView(null);
+    setClashes(null);
+    setMessage(null);
+  }
+
+  function runTask(task: () => Promise<void>, description?: string) {
+    if (!isWorking) {
+      closePanels();
+    }
+    return runTaskBesidePanels(task, description);
+  }
+
+  async function runTaskBesidePanels(
+    task: () => Promise<void>,
+    description = "Working…",
+  ) {
+    if (isWorking) {
+      return;
+    }
+    onWorkingMessageChange(description);
+    try {
+      await task();
+    } catch (error) {
+      setMessage((error as Error).message);
+    } finally {
+      onWorkingMessageChange(null);
+    }
+  }
+
+  function storePuzzle() {
+    return runTask(async () => {
+      const result = await runInBackground("findProblemWithPuzzle", board);
+      if (result === null) {
+        setBoard({ ...board, givenLine: board.line });
+      } else {
+        setMessage(result.problem);
+      }
+    });
+  }
+
+  function solve() {
+    return runTask(async () => {
+      const result = await runInBackground("solve", board);
+      if ("problem" in result) {
+        setMessage(result.problem);
+      } else {
+        await showSolution(result.solutions, 0);
+        setWantsPairChoices(true);
+        rememberOpenViews();
+      }
+    });
+  }
+
+  /** Works out the stages for one solution at a time, because there can be many solutions. */
+  async function showSolution(
+    solutions: PairLayout[][],
+    solutionIndex: number,
+  ) {
+    const stages = await runInBackground(
+      "explainSolution",
+      board,
+      solutions,
+      solutionIndex,
+    );
+    setSolutionView({
+      solutions,
+      solutionIndex,
+      stages,
+      stageIndex: null,
+      highlightedStepIndex: 0,
+      tappedPair: null,
+    });
+  }
+
+  function partlySolve() {
+    closePanels();
+    if (isGridFilled) {
+      setWantsPairChoices(true);
+      rememberOpenViews();
+    } else {
+      setMessage(incompleteGridProblem);
+    }
+  }
+
+  function generate(difficulty: Difficulty) {
+    return runTask(async () => {
+      const puzzle = await runInBackground(
+        "generate",
+        difficulty,
+        readRecentGrids(),
+      );
+      rememberGrid(puzzle.grid);
+      replacePuzzle({
+        ...createBoardFromPuzzle(puzzle),
+        difficultyName: difficulty.name,
+      });
+    }, `Finding a puzzle: ${difficulty.name}…`);
+  }
+
+  function getHint() {
+    return runTask(async () => {
+      const result = await runInBackground("findHint", board);
+      if ("problem" in result) {
+        setMessage(result.problem);
+      } else {
+        setHintView({ board, hint: result, highlightedPartIndex: 0 });
+        setTappedPlace(null);
+      }
+    });
+  }
+
+  function check() {
+    return runTask(async () => {
+      const result = await runInBackground("checkBoard", board);
+      if ("problem" in result) {
+        setMessage(result.problem);
+      } else {
+        if (result.finishedBoard !== null) {
+          changeBoard(result.finishedBoard, null);
+        }
+        setClashes(result.clashes);
+      }
+    });
+  }
+
+  function solveCell(place: NumberPlace) {
+    // A hint stays open, because it may still be true afterwards.
+    return runTaskBesidePanels(async () => {
+      const result = await runInBackground("findCorrectNumber", board, place);
+      if (typeof result !== "number") {
+        setMessage(result.problem);
+      } else if (result === findNumber(board, place)) {
+        setMessage(alreadyCorrectMessage);
+      } else {
+        changeBoard(fillInNumber(board, place, result), null);
+      }
+    });
+  }
+
+  function clearTo(clearedBoard: Board) {
+    if (!isWorking) {
+      replacePuzzle(clearedBoard);
+    }
+  }
+
+  function loadPuzzle(puzzle: Puzzle, showcasedTechnique?: string) {
+    if (!isWorking) {
+      const newBoard = createBoardFromPuzzle(puzzle);
+      replacePuzzle({ ...newBoard, showcasedTechnique });
+    }
+  }
+
+  function replacePuzzle(newBoard: Board) {
+    // There is nothing to go back to before the first random puzzle.
+    if (!needsFirstPuzzle) {
+      rememberBoardBefore(newBoard, null, openViews);
+    }
+    closePanels();
+    setWantsPairChoices(false);
+    setSelectedPlace(null);
+    setTappedPlace(null);
+    setBoard(newBoard);
+  }
+
+  /** Lets the player undo a change, unless it leaves everything as it was. */
+  function rememberBoardBefore(
+    changedBoard: Board,
+    edit: string | null,
+    views: OpenViews | null,
+  ) {
+    if (!haveSameEntries(board, changedBoard)) {
+      setUndoHistory((history) => recordStep(history, { board, views }, edit));
+    }
+  }
+
+  /** Lets the player undo opening something that leaves the board as it was. */
+  function rememberOpenViews() {
+    setUndoHistory((history) =>
+      recordStep(history, { board, views: openViews }, null),
+    );
+  }
+
+  function undo() {
+    const lastStep = takeLastStep(undoHistory, board);
+    if (isWorking || lastStep === null) {
+      return;
+    }
+    const { board: earlierBoard, views } = lastStep.step;
+    setUndoHistory(lastStep.history);
+    showBoard(earlierBoard);
+    if (views !== null) {
+      setMessage(null);
+      setSolutionView(views.solutionView);
+      setWantsPairChoices(views.wantsPairChoices);
+      setHintView(views.hintView);
+      setClashes(views.clashes);
+    }
+  }
+
+  function typeInGrid<Field extends CellField>(
+    cellIndex: number,
+    field: Field,
+    value: CellEntries[Field],
+  ) {
+    showAfterTyping(
+      changeCell(board, cellIndex, (cell) => typeInCell(cell, field, value)),
+      `${field} ${cellIndex}`,
+    );
+  }
+
+  function typeInLine(lineIndex: number, value: number) {
+    const place = `line ${lineIndex}`;
+    if (fitsBetweenNeighbours(board, lineIndex, value)) {
+      showAfterTyping(changeLine(board, lineIndex, value), place);
+    } else {
+      showHalfTypedNumber({ lineIndex, number: value }, `typing in ${place}`);
+    }
+  }
+
+  function deleteFromLine(lineIndex: number, value: number | null) {
+    const place = `line ${lineIndex}`;
+    if (value === null || fitsBetweenNeighbours(board, lineIndex, value)) {
+      showAfterDeleting(changeLine(board, lineIndex, value), place);
+    } else {
+      showHalfTypedNumber(
+        { lineIndex, number: value },
+        `deleting from ${place}`,
+      );
+    }
+  }
+
+  /** Shows the digits so far while leaving the place in the line blank, so nothing is worked out from them. */
+  function showHalfTypedNumber(halfTypedNumber: HalfTypedNumber, edit: string) {
+    const changedBoard = changeLine(board, halfTypedNumber.lineIndex, null);
+    changeBoard(changedBoard, edit);
+    // The board may be the same as before, but the player can see what they are typing.
+    setClashes(null);
+    setMessage(null);
+    setHalfTypedView({ ...halfTypedNumber, board: changedBoard });
+  }
+
+  /** Shows a changed board, and closes anything that was only true before the change. */
+  function showBoard(changedBoard: Board) {
+    setBoard(changedBoard);
+    // Typing something that gets refused changes nothing.
+    if (!haveSameEntries(board, changedBoard)) {
+      setClashes(null);
+      setMessage(null);
+    }
+    if (hintView !== null && !isStillOnBoard(hintView.board, changedBoard)) {
+      setHintView(null);
+    }
+  }
+
+  /** The edit's name says where it is, so that typing and deleting in one place are separate steps. */
+  function changeBoard(changedBoard: Board, edit: string | null) {
+    rememberBoardBefore(changedBoard, edit, null);
+    showBoard(changedBoard);
+  }
+
+  function showAfterTyping(changedBoard: Board, place: string) {
+    changeBoard(changedBoard, `typing in ${place}`);
+  }
+
+  function showAfterDeleting(changedBoard: Board, place: string) {
+    changeBoard(changedBoard, `deleting from ${place}`);
+  }
+
+  function changeSign(cellIndex: number, operation: Operation | null) {
+    const changedBoard = changeCell(board, cellIndex, (cell) =>
+      changeOperation(cell, operation),
+    );
+    changeBoard(changedBoard, null);
+  }
+
+  /** Opens a step, or closes it if it is already open. The finished solution has nothing to open. */
+  function pressStep(stepIndex: number) {
+    if (solutionView === null) {
+      return;
+    }
+    const { stages, stageIndex } = solutionView;
+    const canOpen = stepIndex < stages.length && stepIndex !== stageIndex;
+    setSolutionView({
+      ...solutionView,
+      stageIndex: canOpen ? stepIndex : null,
+      highlightedStepIndex: stepIndex,
+      tappedPair: null,
+    });
+  }
+
+  function selectCell(cellIndex: number, field: CellField) {
+    setUndoHistory(finishEdit);
+    const isSmallNumber = field === "firstOperand" || field === "secondOperand";
+    setSelectedPlace(isSmallNumber ? { cellIndex, field } : null);
+    setTappedPlace({ cellIndex });
+    highlightTappedCell(cellIndex);
+  }
+
+  function selectLineNumber(lineIndex: number) {
+    setUndoHistory(finishEdit);
+    setSelectedPlace({ lineIndex });
+    setTappedPlace({ lineIndex });
+    highlightTappedPair((pair) => pair.lineIndexes.includes(lineIndex));
+  }
+
+  function tapPairChoice(
+    cellIndex: number,
+    pair: NumberPair,
+    state: ChoiceState,
+  ) {
+    if (isSolved && state === "paired") {
+      highlightTappedCell(cellIndex);
+    }
+    if (!isReadOnly) {
+      changeBoard(
+        state === "paired"
+          ? unpairCell(board, cellIndex)
+          : selectPair(board, cellIndex, pair),
+        null,
+      );
+    }
+  }
+
+  function highlightTappedCell(cellIndex: number) {
+    highlightTappedPair(
+      (pair) => pair.sumCell === cellIndex || pair.productCell === cellIndex,
+    );
+  }
+
+  function highlightTappedPair(isTapped: (pair: PairLayout) => boolean) {
+    if (solutionView !== null) {
+      const solutionPairs = solutionView.solutions[solutionView.solutionIndex];
+      const tappedPair =
+        [...shownPairs, ...solutionPairs].find(isTapped) ?? null;
+      setSolutionView({ ...solutionView, tappedPair });
+    }
+  }
+
+  return (
+    <div hidden={isHidden}>
+      {import.meta.env.DEV && isForRandomPuzzles && (
+        <DevToolbar onChoose={loadPuzzle} />
+      )}
+      <main>
+        {isForRandomPuzzles && (
+          <DifficultyMenu
+            difficultyName={board.difficultyName ?? firstDifficulty.name}
+            onChoose={generate}
+          />
+        )}
+        <div class="puzzle" ref={puzzleElement}>
+          <Grid
+            shownBoard={shownBoard}
+            highlights={highlights}
+            selectedPlace={isSolved ? null : selectedPlace}
+            clashes={clashes}
+            isPuzzleStored={isPuzzleStored}
+            isPuzzleLocked={isForRandomPuzzles}
+            isReadOnly={isReadOnly}
+            onType={typeInGrid}
+            onDelete={(cellIndex, field, value) =>
+              showAfterDeleting(
+                changeCell(board, cellIndex, (cell) =>
+                  deleteFromCell(cell, field, value),
+                ),
+                `${field} ${cellIndex}`,
+              )
+            }
+            onChangeOperation={changeSign}
+            onSelect={selectCell}
+          />
+          <Line
+            enteredLine={board.line}
+            shownLine={shownBoard.line}
+            halfTypedNumber={
+              !isSolved && halfTypedView?.board === board ? halfTypedView : null
+            }
+            highlights={highlights}
+            selectedPlace={isSolved ? null : selectedPlace}
+            clashes={clashes}
+            isReadOnly={isReadOnly || needsFirstPuzzle}
+            puzzleIndexes={puzzleLineIndexes}
+            lockedIndexes={lockedLineIndexes}
+            onType={typeInLine}
+            onDelete={deleteFromLine}
+            onSelect={selectLineNumber}
+            onLeave={() => setHalfTypedView(null)}
+          />
+          <PuzzleActions
+            canCheck={isGridFilled && !isSolved}
+            canUndo={takeLastStep(undoHistory, board) !== null}
+            canGetHelp={isPuzzleStored && !isSolved}
+            canPartlySolve={!showsPairChoices}
+            canSolveCell={canSolveCell}
+            isFinished={isPuzzleStored && isFinished(board)}
+            onCheck={check}
+            onUndo={undo}
+            onGetHint={getHint}
+            onSolve={solve}
+            onPartialSolve={partlySolve}
+            onSolveCell={() => solveCell(selectedPlace!)}
+            canClearToPuzzle={isPuzzleStored}
+            canClearEverything={!isForRandomPuzzles}
+            onClearToPuzzle={() => clearTo(clearEntries(board))}
+            onClearEverything={() => clearTo(createEmptyBoard())}
+          />
+        </div>
+
+        {showsPairChoices && (
+          <PairChoicesTable
+            rows={listPairChoices(shownBoard, ruledOutPairs)}
+            highlights={highlights}
+            onTap={tapPairChoice}
+          />
+        )}
+        {isWorking && !isSolved && (
+          <p class="panel working">
+            <span class="spinner" />
+            {workingMessage}
+          </p>
+        )}
+        {!isPuzzleStored && !isWorking && !isForRandomPuzzles && (
+          <StorePuzzlePanel
+            problem={message}
+            checkResult={checkResult}
+            onStore={storePuzzle}
+          />
+        )}
+        {(isPuzzleStored || isForRandomPuzzles) && message !== null && (
+          <p class="panel" role="alert">
+            {message}
+          </p>
+        )}
+        {isPuzzleStored && checkResult !== null && (
+          <p class="panel" role="status">
+            {checkResult}
+          </p>
+        )}
+        {hintView !== null && (
+          <HintPanel
+            hint={hintView.hint}
+            highlightedPartIndex={hintView.highlightedPartIndex}
+            onPressPart={(highlightedPartIndex) => {
+              setHintView({ ...hintView, highlightedPartIndex });
+              setTappedPlace(null);
+            }}
+          />
+        )}
+        {solutionView !== null && (
+          <StepsPanel
+            stages={solutionView.stages}
+            openStageIndex={solutionView.stageIndex}
+            highlightedStepIndex={solutionView.highlightedStepIndex}
+            solutionCount={solutionView.solutions.length}
+            solutionIndex={solutionView.solutionIndex}
+            onPressStep={pressStep}
+            onOpenTechnique={setOpenTechnique}
+            onSelectSolution={(solutionIndex) =>
+              runTaskBesidePanels(() =>
+                showSolution(solutionView.solutions, solutionIndex),
+              )
+            }
+          />
+        )}
+      </main>
+      {openTechnique !== null && (
+        <TechniqueModal
+          techniqueName={openTechnique}
+          onClose={() => setOpenTechnique(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Finds the pair that the player tapped, if they have found both of its numbers. */
+function findTappedPair(
+  board: Board,
+  tappedPlace: TappedPlace | null,
+): PairLayout | undefined {
+  if (tappedPlace === null) {
+    return undefined;
+  }
+  return layOutPlacedPairs(board).find((pair) =>
+    "lineIndex" in tappedPlace
+      ? pair.lineIndexes.includes(tappedPlace.lineIndex)
+      : pair.sumCell === tappedPlace.cellIndex ||
+        pair.productCell === tappedPlace.cellIndex,
+  );
+}
