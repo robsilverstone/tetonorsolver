@@ -23,12 +23,12 @@ const toolbarStyle = {
   padding: "0.5rem 0.75rem",
   background: "var(--main)",
 };
-/** The button sits at the right of the header, or just below it on a phone, where the header is full. */
+/** The button sits near the right of the header, beside the help button, or just below it on a phone, where the header is full. */
 const toggleStyles = `
   .dev-toggle {
     position: absolute;
     top: 0.5rem;
-    right: 0.75rem;
+    right: 3.25rem;
     min-height: 0;
     height: 2rem;
     font-size: 0.8rem;
@@ -36,6 +36,7 @@ const toggleStyles = `
   @media (max-width: 27rem) {
     .dev-toggle {
       top: 3.75rem;
+      right: 0.75rem;
     }
   }
 `;

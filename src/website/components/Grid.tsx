@@ -6,11 +6,10 @@ import type {
   NumberPlace,
   Operation,
 } from "../board/board.ts";
+import { QUICK_CELL_COUNT } from "../../puzzle/puzzle.ts";
 import { NumberInput, OperationButton } from "./EntryInput.tsx";
 import type { Highlights } from "../solving/highlights.ts";
 import type { Clashes } from "../solving/solutionLayout.ts";
-
-const GRID_WIDTH = 4;
 
 type CellActions = {
   onType: <Field extends CellField>(
@@ -47,13 +46,15 @@ export function Grid({
   clashes,
   ...cellProps
 }: GridProps) {
+  const isQuick = shownBoard.cells.length === QUICK_CELL_COUNT;
   return (
-    <section class="grid" aria-label="Grid">
+    <section class={`grid ${isQuick ? "quick" : ""}`} aria-label="Grid">
       {shownBoard.cells.map((shownCell, cellIndex) => (
         <GridCell
           {...cellProps}
           key={cellIndex}
           cellIndex={cellIndex}
+          gridWidth={isQuick ? 3 : 4}
           shownCell={shownCell}
           highlightClass={
             highlights.cellIndexes.includes(cellIndex) ? "highlight-pair" : ""
@@ -74,6 +75,8 @@ export function Grid({
 
 type GridCellProps = CellActions & {
   cellIndex: number;
+  /** How many cells there are in each row. */
+  gridWidth: number;
   shownCell: BoardCell;
   highlightClass: string;
   selectedField: CellField | null;
@@ -86,6 +89,7 @@ type GridCellProps = CellActions & {
 function GridCell(props: GridCellProps) {
   const {
     cellIndex,
+    gridWidth,
     shownCell,
     highlightClass,
     selectedField,
@@ -95,8 +99,8 @@ function GridCell(props: GridCellProps) {
     isReadOnly,
   } = props;
   const { onType, onDelete, onChangeOperation, onSelect } = props;
-  const row = Math.floor(cellIndex / GRID_WIDTH) + 1;
-  const column = (cellIndex % GRID_WIDTH) + 1;
+  const row = Math.floor(cellIndex / gridWidth) + 1;
+  const column = (cellIndex % gridWidth) + 1;
 
   function createInputProps<Field extends CellField>(
     field: Field,

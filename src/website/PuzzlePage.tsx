@@ -47,7 +47,7 @@ import {
 } from "./board/undoHistory.ts";
 import type { UndoHistory } from "./board/undoHistory.ts";
 import { Grid } from "./components/Grid.tsx";
-import { Icon } from "./components/Icon.tsx";
+import { CloseButton } from "./components/CloseButton.tsx";
 import { HintPanel } from "./components/HintPanel.tsx";
 import { Line } from "./components/Line.tsx";
 import type { HalfTypedNumber } from "./components/Line.tsx";
@@ -64,12 +64,13 @@ import {
   noHighlights,
 } from "./solving/highlights.ts";
 import type { Highlights } from "./solving/highlights.ts";
-import type { Hint } from "./solving/hintWriter.ts";
+import type { Hint, Mistakes } from "./solving/hintWriter.ts";
 import {
   cancelBackgroundTask,
   runInBackground,
 } from "./solving/puzzleWorkerClient.ts";
 import { readRecentGrids, rememberGrid } from "./solving/recentGrids.ts";
+import type { Problem } from "./solving/boardSolver.ts";
 import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
 import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
 import {
@@ -78,6 +79,7 @@ import {
   listShownPairs,
 } from "./solving/solutionView.ts";
 import type { SolutionView } from "./solving/solutionView.ts";
+import { useIsWideScreen } from "./useIsWideScreen.ts";
 
 const correctSoFarMessage = "Everything you have filled in so far is correct.";
 const finishedMessage = "It's all correct!";
@@ -89,7 +91,9 @@ const firstDifficulty = difficulties.find(({ name }) => name === "Medium")!;
 type HintView = {
   /** The board that the hint was worked out from. */
   board: Board;
-  hint: Hint;
+  hint: Hint | Mistakes;
+  /** Whether the hint began by pointing out mistakes, so it keeps up with the board while the player puts them right. */
+  keepsUpWithBoard: boolean;
   /** The part of the hint that was last pressed. */
   highlightedPartIndex: number;
 };
@@ -146,6 +150,7 @@ export function PuzzlePage({
   /** The technique that is being explained, or null if none is. */
   const [openTechnique, setOpenTechnique] = useState<string | null>(null);
   const puzzleElement = useRef<HTMLDivElement>(null);
+  const isWideScreen = useIsWideScreen();
 
   const shownPairs =
     solutionView === null ? [] : listShownPairs(solutionView, board);
@@ -160,6 +165,9 @@ export function PuzzlePage({
   const isSolved = solutionView !== null;
   const hasHint = hintView !== null;
   const isChecked = clashes !== null;
+  const mistakes =
+    hintView !== null && "clashes" in hintView.hint ? hintView.hint : null;
+  const shownClashes = mistakes?.clashes ?? clashes;
   const isAllCorrect = isChecked && countClashes(clashes) === 0;
   const correctMessage = board.cells.every(isComplete)
     ? finishedMessage
@@ -203,6 +211,28 @@ export function PuzzlePage({
     }
   }, [isHidden]);
 
+  // A hint about mistakes moves on to the next step of the solution as soon as they are all gone.
+  const isHintOutOfDate =
+    hintView !== null &&
+    hintView.board !== board &&
+    (mistakes !== null || !isStillOnBoard(hintView.board, board));
+  useEffect(() => {
+    if (!isHintOutOfDate) {
+      return;
+    }
+    let isOutOfDate = false;
+    async function updateHint() {
+      const result = await runInBackground("findHint", board);
+      if (!isOutOfDate) {
+        showHint(result, true);
+      }
+    }
+    updateHint().catch((error: Error) => setMessage(error.message));
+    return () => {
+      isOutOfDate = true;
+    };
+  }, [board, hintView]);
+
   function findHighlights(): Highlights {
     if (solutionView !== null) {
       return highlightSolution(solutionView, shownPairs);
@@ -211,12 +241,11 @@ export function PuzzlePage({
     if (tappedPair !== undefined) {
       return highlightPairs([tappedPair]);
     }
-    return hintView === null
-      ? noHighlights
-      : highlightHint(
-          hintView.hint.parts[hintView.highlightedPartIndex],
-          board,
-        );
+    if (hintView === null || "clashes" in hintView.hint) {
+      return noHighlights;
+    }
+    const { hint, highlightedPartIndex } = hintView;
+    return highlightHint(hint.parts[highlightedPartIndex], board);
   }
 
   function closePanels() {
@@ -273,7 +302,8 @@ export function PuzzlePage({
       if ("problem" in result) {
         setMessage(result.problem);
       } else {
-        await showSolution(result.solutions, 0);
+        await showSolution(result.correctBoard, result.solutions, 0);
+        setBoard({ ...result.correctBoard, wasSolvedBySite: true });
         setWantsPairChoices(true);
         rememberOpenViews();
       }
@@ -282,12 +312,13 @@ export function PuzzlePage({
 
   /** Works out the stages for one solution at a time, because there can be many solutions. */
   async function showSolution(
+    correctBoard: Board,
     solutions: PairLayout[][],
     solutionIndex: number,
   ) {
     const stages = await runInBackground(
       "explainSolution",
-      board,
+      correctBoard,
       solutions,
       solutionIndex,
     );
@@ -299,6 +330,20 @@ export function PuzzlePage({
       highlightedStepIndex: 0,
       tappedPair: null,
     });
+  }
+
+  /** Leaves the answers in the puzzle. Undo then goes back to before the player pressed Solve. */
+  function closeSolution({ solutions, solutionIndex }: SolutionView) {
+    const solvedBoard = addPairsToBoard(board, solutions[solutionIndex]);
+    const boardBeforeSolving = undoHistory.steps.at(-1)!.board;
+    if (haveSameEntries(boardBeforeSolving, solvedBoard)) {
+      // The answers were there already, so there would be nothing left for Undo to change.
+      undo();
+      setBoard({ ...boardBeforeSolving, wasSolvedBySite: true });
+    } else {
+      setBoard(solvedBoard);
+      setSolutionView(null);
+    }
   }
 
   function partlySolve() {
@@ -344,16 +389,44 @@ export function PuzzlePage({
   function getHint() {
     return runTask(async () => {
       const result = await runInBackground("findHint", board);
-      if ("problem" in result) {
-        setMessage(result.problem);
-      } else {
-        setHintView({ board, hint: result, highlightedPartIndex: 0 });
-        setTappedPlace(null);
+      const hasMistakes = "clashes" in result;
+      if (hasMistakes) {
+        releaseSelection();
       }
+      showHint(result, hasMistakes);
     });
   }
 
+  function showHint(
+    result: Hint | Mistakes | Problem,
+    keepsUpWithBoard: boolean,
+  ) {
+    if ("problem" in result) {
+      setHintView(null);
+      setMessage(result.problem);
+    } else {
+      setHintView({
+        board,
+        hint: result,
+        keepsUpWithBoard,
+        highlightedPartIndex: 0,
+      });
+      setTappedPlace(null);
+    }
+  }
+
+  /** The colour of a selected cell would hide whether it is wrong. */
+  function releaseSelection() {
+    setSelectedPlace(null);
+    setTappedPlace(null);
+    // On an iPhone, pressing a button can leave the cursor in the cell, which would keep its colour.
+    if (document.activeElement instanceof HTMLInputElement) {
+      document.activeElement.blur();
+    }
+  }
+
   function check() {
+    releaseSelection();
     return runTask(async () => {
       const result = await runInBackground("checkBoard", board);
       if ("problem" in result) {
@@ -491,7 +564,11 @@ export function PuzzlePage({
       setClashes(null);
       setMessage(null);
     }
-    if (hintView !== null && !isStillOnBoard(hintView.board, changedBoard)) {
+    if (
+      hintView !== null &&
+      !hintView.keepsUpWithBoard &&
+      !isStillOnBoard(hintView.board, changedBoard)
+    ) {
       setHintView(null);
     }
   }
@@ -580,24 +657,50 @@ export function PuzzlePage({
     }
   }
 
+  const difficultyMenu = isForRandomPuzzles && (
+    <DifficultyMenu
+      difficultyName={board.difficultyName ?? firstDifficulty.name}
+      onChoose={generate}
+    />
+  );
+  // A hint or a solution takes the place of the buttons until it is closed.
+  const showsButtons = !hasHint && !isSolved;
+  const puzzleActions = showsButtons && (
+    <PuzzleActions
+      showsEveryOption={isWideScreen}
+      canCheck={isGridFilled && !isSolved && !board.wasSolvedBySite}
+      canUndo={takeLastStep(undoHistory, board) !== null}
+      canGetHint={isPuzzleStored && !isSolved && !board.wasSolvedBySite}
+      canSolve={isPuzzleStored && !isSolved}
+      canPartlySolve={!showsPairChoices}
+      canSolveCell={canSolveCell}
+      isFinished={isPuzzleStored && isFinished(board)}
+      onCheck={check}
+      onUndo={undo}
+      onGetHint={getHint}
+      onSolve={solve}
+      onPartialSolve={partlySolve}
+      onSolveCell={() => solveCell(selectedPlace!)}
+      canClearToPuzzle={isPuzzleStored}
+      canClearEverything={!isForRandomPuzzles}
+      onClearToPuzzle={() => clearTo(clearEntries(board))}
+      onClearEverything={() => clearTo(createEmptyBoard())}
+    />
+  );
+
   return (
     <div hidden={isHidden}>
       {import.meta.env.DEV && isForRandomPuzzles && (
         <DevToolbar onChoose={loadPuzzle} />
       )}
       <main>
-        {isForRandomPuzzles && (
-          <DifficultyMenu
-            difficultyName={board.difficultyName ?? firstDifficulty.name}
-            onChoose={generate}
-          />
-        )}
+        {!isWideScreen && difficultyMenu}
         <div class="puzzle" ref={puzzleElement}>
           <Grid
             shownBoard={shownBoard}
             highlights={highlights}
             selectedPlace={isSolved ? null : selectedPlace}
-            clashes={clashes}
+            clashes={shownClashes}
             isPuzzleStored={isPuzzleStored}
             isPuzzleLocked={isForRandomPuzzles}
             isReadOnly={isReadOnly}
@@ -621,7 +724,7 @@ export function PuzzlePage({
             }
             highlights={highlights}
             selectedPlace={isSolved ? null : selectedPlace}
-            clashes={clashes}
+            clashes={shownClashes}
             isReadOnly={isReadOnly || needsFirstPuzzle}
             puzzleIndexes={puzzleLineIndexes}
             lockedIndexes={lockedLineIndexes}
@@ -630,24 +733,7 @@ export function PuzzlePage({
             onSelect={selectLineNumber}
             onLeave={() => setHalfTypedView(null)}
           />
-          <PuzzleActions
-            canCheck={isGridFilled && !isSolved}
-            canUndo={takeLastStep(undoHistory, board) !== null}
-            canGetHelp={isPuzzleStored && !isSolved}
-            canPartlySolve={!showsPairChoices}
-            canSolveCell={canSolveCell}
-            isFinished={isPuzzleStored && isFinished(board)}
-            onCheck={check}
-            onUndo={undo}
-            onGetHint={getHint}
-            onSolve={solve}
-            onPartialSolve={partlySolve}
-            onSolveCell={() => solveCell(selectedPlace!)}
-            canClearToPuzzle={isPuzzleStored}
-            canClearEverything={!isForRandomPuzzles}
-            onClearToPuzzle={() => clearTo(clearEntries(board))}
-            onClearEverything={() => clearTo(createEmptyBoard())}
-          />
+          {!isWideScreen && puzzleActions}
         </div>
 
         {showsPairChoices && (
@@ -657,66 +743,64 @@ export function PuzzlePage({
             onTap={tapPairChoice}
           />
         )}
-        {isWorking && !isSolved && (
-          <p class="panel working">
-            <span class="spinner" />
-            {workingMessage}
-            {isGenerating && (
-              <button
-                type="button"
-                class="cancel-button"
-                aria-label="Cancel"
-                title="Cancel"
-                onClick={cancelGenerating}
-              >
-                <Icon name="cancel" />
-              </button>
-            )}
-          </p>
-        )}
-        {!isPuzzleStored && !isWorking && !isForRandomPuzzles && (
-          <StorePuzzlePanel
-            problem={message}
-            checkResult={checkResult}
-            onStore={storePuzzle}
-          />
-        )}
-        {(isPuzzleStored || isForRandomPuzzles) && message !== null && (
-          <p class="panel" role="alert">
-            {message}
-          </p>
-        )}
-        {isPuzzleStored && checkResult !== null && (
-          <p class="panel" role="status">
-            {checkResult}
-          </p>
-        )}
-        {hintView !== null && (
-          <HintPanel
-            hint={hintView.hint}
-            highlightedPartIndex={hintView.highlightedPartIndex}
-            onPressPart={(highlightedPartIndex) => {
-              setHintView({ ...hintView, highlightedPartIndex });
-              setTappedPlace(null);
-            }}
-          />
-        )}
-        {solutionView !== null && (
-          <StepsPanel
-            stages={solutionView.stages}
-            openStageIndex={solutionView.stageIndex}
-            highlightedStepIndex={solutionView.highlightedStepIndex}
-            solutionCount={solutionView.solutions.length}
-            solutionIndex={solutionView.solutionIndex}
-            onPressStep={pressStep}
-            onOpenTechnique={setOpenTechnique}
-            onSelectSolution={(solutionIndex) =>
-              runTaskBesidePanels(() =>
-                showSolution(solutionView.solutions, solutionIndex),
-              )
-            }
-          />
-        )}
+        <div class="side">
+          {isWideScreen && showsButtons && difficultyMenu}
+          {isWideScreen && puzzleActions}
+          {isWorking && !isSolved && (
+            <p class="panel working">
+              <span class="spinner" />
+              {workingMessage}
+              {isGenerating && (
+                <CloseButton label="Cancel" onClick={cancelGenerating} />
+              )}
+            </p>
+          )}
+          {!isPuzzleStored && !isWorking && !isForRandomPuzzles && (
+            <StorePuzzlePanel
+              problem={message}
+              checkResult={checkResult}
+              onStore={storePuzzle}
+            />
+          )}
+          {(isPuzzleStored || isForRandomPuzzles) && message !== null && (
+            <p class="panel" role="alert">
+              {message}
+            </p>
+          )}
+          {isPuzzleStored && checkResult !== null && (
+            <p class="panel" role="status">
+              {checkResult}
+            </p>
+          )}
+          {hintView !== null && (
+            <HintPanel
+              hint={hintView.hint}
+              highlightedPartIndex={hintView.highlightedPartIndex}
+              onClose={() => setHintView(null)}
+              onPressPart={(highlightedPartIndex) => {
+                setHintView({ ...hintView, highlightedPartIndex });
+                setTappedPlace(null);
+              }}
+            />
+          )}
+          {solutionView !== null && (
+            <StepsPanel
+              onClose={() => closeSolution(solutionView)}
+              stages={solutionView.stages}
+              openStageIndex={solutionView.stageIndex}
+              highlightedStepIndex={solutionView.highlightedStepIndex}
+              solutionCount={solutionView.solutions.length}
+              solutionIndex={solutionView.solutionIndex}
+              onPressStep={pressStep}
+              onOpenTechnique={setOpenTechnique}
+              onSelectSolution={(solutionIndex) =>
+                runTaskBesidePanels(() =>
+                  showSolution(board, solutionView.solutions, solutionIndex),
+                )
+              }
+            />
+          )}
+        </div>
       </main>
       {openTechnique !== null && (
         <TechniqueModal

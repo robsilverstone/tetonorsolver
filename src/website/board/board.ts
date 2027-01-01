@@ -33,6 +33,8 @@ export type Board = {
   deducedLineIndexes: number[];
   /** How difficult the puzzle is, if the site made it. */
   difficultyName?: string;
+  /** Whether the player has pressed Solve puzzle, which leaves nothing to check or to give a hint about. */
+  wasSolvedBySite?: boolean;
   /** A technique to use wherever possible, to review it while developing the site. */
   showcasedTechnique?: string;
 };
@@ -72,6 +74,7 @@ export function clearEntries(board: Board): Board {
     cells: board.cells.map(({ gridNumber }) => createCell(gridNumber)),
     line: board.givenLine ?? board.line,
     deducedLineIndexes: [],
+    wasSolvedBySite: false,
   };
 }
 
@@ -122,7 +125,8 @@ export function isStillOnBoard(earlierBoard: Board, board: Board): boolean {
     cellFields.every(
       (field) =>
         earlierCell[field] === null ||
-        earlierCell[field] === board.cells[index][field],
+        // The other board could be for a quick puzzle, which has fewer cells.
+        earlierCell[field] === board.cells[index]?.[field],
     ),
   );
   const lineRemains = earlierBoard.line.every(

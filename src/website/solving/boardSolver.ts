@@ -6,25 +6,19 @@ import { assertValidPuzzle } from "../../puzzle/puzzle.ts";
 import type { LineEntry, Puzzle } from "../../puzzle/puzzle.ts";
 import { createInitialState } from "../../logic/solverState.ts";
 import {
-  calculate,
   findEnteredLine,
   findGivenLine,
   incompleteGridProblem,
-  isComplete,
 } from "../board/board.ts";
 import type { Board } from "../board/board.ts";
+import { findClosestSolution, removeClashes } from "./closestSolution.ts";
 import { layOutSolution } from "./solutionLayout.ts";
-import type { PairLayout } from "./solutionLayout.ts";
+import type { Clashes, PairLayout } from "./solutionLayout.ts";
 import { explainSolution } from "./solutionPath.ts";
 import type { SolutionStage } from "./solutionPath.ts";
 
 /** Something the player needs to know or put right first. */
 export type Problem = { problem: string };
-
-/** A stored puzzle always has a solution, so if none is left then the player has made a mistake since. */
-export const mistakeProblem: Problem = {
-  problem: "Something you have filled in does not lead to a solution.",
-};
 
 export const noSolutionProblem: Problem = {
   problem:
@@ -33,12 +27,14 @@ export const noSolutionProblem: Problem = {
 };
 
 export type SolvedBoard = {
+  /** The board without any of the player's mistakes. */
+  correctBoard: Board;
   solutions: PairLayout[][];
 };
 
 /** Checks a puzzle before it is stored. Returns null if there is nothing wrong with it. */
 export function findProblemWithPuzzle(board: Board): Problem | null {
-  const puzzle = createPuzzleFromBoard(board);
+  const puzzle = createPuzzle(board, findEnteredLine(board));
   if ("problem" in puzzle) {
     return puzzle;
   }
@@ -46,16 +42,46 @@ export function findProblemWithPuzzle(board: Board): Problem | null {
   return isSolvable ? null : noSolutionProblem;
 }
 
-/** Finds every solution that agrees with what the player has filled in. */
+export type CorrectedBoard = {
+  /** The board without any of the player's mistakes. */
+  correctBoard: Board;
+  /** The mistakes that were taken out. */
+  clashes: Clashes;
+};
+
+/**
+ * Takes out any mistakes, going by the solution that is closest to what the player has filled in. The only thing that can go
+ * wrong is the puzzle itself.
+ */
+export function removeMistakes(board: Board): CorrectedBoard | Problem {
+  // The player may have changed the puzzle's own line numbers, so this goes back to the ones that were stored.
+  const puzzle = createPuzzle(board, board.givenLine ?? board.line);
+  if ("problem" in puzzle) {
+    return puzzle;
+  }
+  const closest = findClosestSolution(puzzle, board);
+  if (closest === null) {
+    return noSolutionProblem;
+  }
+  const { clashes } = closest;
+  return { correctBoard: removeClashes(board, clashes), clashes };
+}
+
+/** Finds every solution that agrees with what the player has right. */
 export function solveBoard(board: Board): SolvedBoard | Problem {
-  const puzzle = createPuzzleFromBoard(board);
+  const result = removeMistakes(board);
+  if ("problem" in result) {
+    return result;
+  }
+  const { correctBoard } = result;
+  const puzzle = createPuzzle(correctBoard, findEnteredLine(correctBoard));
   if ("problem" in puzzle) {
     return puzzle;
   }
   const solutions = findAllSolutions(puzzle)
-    .map((solution) => layOutSolution(solution, board))
+    .map((solution) => layOutSolution(solution, correctBoard))
     .filter((layout) => layout !== null);
-  return solutions.length === 0 ? mistakeProblem : { solutions };
+  return { correctBoard, solutions };
 }
 
 /** Lists every stage that leads from the stored puzzle to one of its solutions, whatever the player has found. */
@@ -64,7 +90,7 @@ export function explainSolvedBoard(
   solutions: PairLayout[][],
   solutionIndex: number,
 ): SolutionStage[] {
-  const puzzle = createPuzzleFromBoard(board, findGivenLine(board));
+  const puzzle = createPuzzle(board, findGivenLine(board));
   if ("problem" in puzzle) {
     return [];
   }
@@ -78,27 +104,6 @@ export function explainSolvedBoard(
     allSolutions,
     board.showcasedTechnique,
   );
-}
-
-/** Creates the puzzle, unless one of the player's calculations is wrong. */
-export function createPuzzleFromBoard(
-  board: Board,
-  line: LineEntry[] = findEnteredLine(board),
-): Puzzle | Problem {
-  const completeCells = board.cells.filter(isComplete);
-  const wrongCell = completeCells.find(
-    ({ gridNumber, firstOperand, operation, secondOperand }) =>
-      calculate(firstOperand, operation, secondOperand) !== gridNumber,
-  );
-  if (wrongCell !== undefined) {
-    const { gridNumber, firstOperand, operation, secondOperand } = wrongCell;
-    return {
-      problem:
-        `${firstOperand} ${operation} ${secondOperand} does not make ` +
-        `${gridNumber}.`,
-    };
-  }
-  return createPuzzle(board, line);
 }
 
 export function createPuzzle(

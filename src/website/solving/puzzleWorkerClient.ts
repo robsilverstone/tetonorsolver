@@ -1,19 +1,38 @@
-import type { TaskRequest, Tasks } from "./puzzleWorker.ts";
+import type { TaskRequest, TaskResponse, Tasks } from "./puzzleWorker.ts";
 import PuzzleWorker from "./puzzleWorker.ts?worker&inline";
 
 /** Solving can take a while on a slow phone, so it happens in the background to keep the page responsive. */
 let worker = new PuzzleWorker();
 
-/** Runs one task in the background. The caller must wait for it to finish, or cancel it, before starting another. */
+let lastTaskId = 0;
+
+/** Runs a task in the background, after any that were started before it. */
 export function runInBackground<TaskName extends keyof Tasks>(
   taskName: TaskName,
   ...parameters: Parameters<Tasks[TaskName]>
 ): Promise<ReturnType<Tasks[TaskName]>> {
+  lastTaskId++;
+  const taskId = lastTaskId;
+  const taskWorker = worker;
   return new Promise((resolve, reject) => {
-    worker.onmessage = ({ data }) => resolve(data);
-    worker.onerror = () =>
+    function handleMessage({ data }: MessageEvent<TaskResponse>) {
+      if (data.taskId === taskId) {
+        stopListening();
+        resolve(data.result as ReturnType<Tasks[TaskName]>);
+      }
+    }
+    function handleError() {
+      stopListening();
       reject(new Error("Something went wrong. Please try again."));
-    worker.postMessage({ taskName, parameters } satisfies TaskRequest);
+    }
+    function stopListening() {
+      taskWorker.removeEventListener("message", handleMessage);
+      taskWorker.removeEventListener("error", handleError);
+    }
+    taskWorker.addEventListener("message", handleMessage);
+    taskWorker.addEventListener("error", handleError);
+    const request: TaskRequest = { taskId, taskName, parameters };
+    taskWorker.postMessage(request);
   });
 }
 

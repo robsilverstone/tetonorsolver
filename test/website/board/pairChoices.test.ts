@@ -362,5 +362,9 @@ test("a board is finished only when every cell is right", () => {
 });
 
 test("clearing the entries leaves only the puzzle", () => {
-  assert.deepEqual(clearEntries(finish(examplePuzzle)), board);
+  const solvedBoard = { ...finish(examplePuzzle), wasSolvedBySite: true };
+  assert.deepEqual(clearEntries(solvedBoard), {
+    ...board,
+    wasSolvedBySite: false,
+  });
 });

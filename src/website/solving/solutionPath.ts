@@ -3,7 +3,7 @@ import { describeBlanks } from "../../logic/lineNeeds.ts";
 import {
   haveSameNumbers,
   includesPair,
-  PAIR_COUNT,
+  countPairs,
   usesGridNumber,
 } from "../../puzzle/puzzle.ts";
 import type { NumberPair, PairPlacement } from "../../puzzle/puzzle.ts";
@@ -126,7 +126,7 @@ export function explainSolution(
   const stages: SolutionStage[] = [];
   let ruledOutEarlier: RuledOutPair[] = [];
   let state = startingState;
-  while (state.placed.length < PAIR_COUNT) {
+  while (state.placed.length < countPairs(state.puzzle)) {
     const decision =
       findCertainPair(state, showcasedTechnique) ??
       choosePair(state, solution, allSolutions);

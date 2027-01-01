@@ -1,5 +1,6 @@
-import { PAIR_COUNT } from "../../puzzle/puzzle.ts";
+import { countPairs } from "../../puzzle/puzzle.ts";
 import type { PairPlacement } from "../../puzzle/puzzle.ts";
+import { spellOut } from "../lineNeeds.ts";
 import {
   findCellsThatMustBeProducts,
   findCellsThatMustBeSums,
@@ -21,7 +22,7 @@ export function createEightSumsEightProducts(level: number): Technique {
         ...state.placed.map(({ productCell }) => productCell),
         ...findCellsThatMustBeProducts(state),
       ];
-      if (certainProductCells.length === PAIR_COUNT) {
+      if (certainProductCells.length === countPairs(state.puzzle)) {
         const eliminated = state.candidates.filter(
           ({ productCell }) => !certainProductCells.includes(productCell),
         );
@@ -32,7 +33,7 @@ export function createEightSumsEightProducts(level: number): Technique {
         ...state.placed.map(({ sumCell }) => sumCell),
         ...findCellsThatMustBeSums(state),
       ];
-      if (certainSumCells.length === PAIR_COUNT) {
+      if (certainSumCells.length === countPairs(state.puzzle)) {
         const eliminated = state.candidates.filter(
           ({ sumCell }) => !certainSumCells.includes(sumCell),
         );
@@ -70,8 +71,8 @@ function explainSplit(
     ? `${smaller} + ${larger} would make ${smaller + larger} a sum`
     : `${smaller} × ${larger} would make ${smaller * larger} a product`;
   const lines = [
-    `${calculation}, but the grid only has eight ${kind}, and they're ` +
-      "all known.",
+    `${calculation}, but the grid only has ` +
+      `${spellOut(certainCells.length)} ${kind}, and they're all known.`,
   ];
   if (pairedCells.length > 0) {
     lines.push(

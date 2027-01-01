@@ -1,3 +1,5 @@
+import { CELL_COUNT, QUICK_CELL_COUNT } from "./puzzle.ts";
+
 /** What the largest number in the grid has to be between. In a puzzle with one big number, this is for the next largest. */
 export type SizeTarget = {
   lowest: number;
@@ -7,6 +9,8 @@ export type SizeTarget = {
 /** What a puzzle of one difficulty has to be like. Each step of solving it has a level from 0 to 8. */
 export type Difficulty = {
   name: string;
+  /** How many numbers the grid has, and the line too. */
+  cellCount: number;
   highestGridNumber: number;
   highestAverageGridNumber: number;
   /** How many of the latest puzzles cannot share any grid numbers with a new one. */
@@ -19,6 +23,8 @@ export type Difficulty = {
   bigNumberSizeTargets: SizeTarget[];
   /** How many times larger than the next number down a large grid number can be. */
   largestGap: number;
+  /** The share of puzzles where every step is level 0, whatever the other rules about steps say. */
+  shareWithOnlyLevel0: number;
   highestLevel: number;
   /** The hardest steps must be at least this hard, starting with the hardest of all. */
   requiredLevels: number[];
@@ -34,18 +40,20 @@ export type Difficulty = {
 };
 
 /** Even a puzzle with no limit of its own keeps to numbers that are comfortable to work with. */
-export const HIGHEST_GRID_NUMBER = 500;
+export const HIGHEST_GRID_NUMBER = 499;
 
 /** Each lowest number starts where the last target ends, so that the targets lead to different puzzles. */
 const upTo150: SizeTarget = { lowest: 0, highest: 150 };
 const upTo250: SizeTarget = { lowest: 151, highest: 250 };
 const upTo350: SizeTarget = { lowest: 251, highest: 350 };
-const upTo450: SizeTarget = { lowest: 351, highest: 450 };
+const upTo499: SizeTarget = { lowest: 351, highest: HIGHEST_GRID_NUMBER };
 
-const hardSizeTargets = [upTo150, upTo250, upTo350, upTo450];
+/** Sized so that a big number beside these is always over 400, but never over the highest grid number. */
+const besideOver400: SizeTarget = { lowest: 286, highest: 356 };
 
-/** With 450, the big number would nearly always have to be over 500. */
-const hardBigNumberSizeTargets = [upTo150, upTo250, upTo350];
+const hardSizeTargets = [upTo150, upTo250, upTo350, upTo499];
+
+const hardBigNumberSizeTargets = [upTo150, upTo250, upTo350, besideOver400];
 
 /** Larger gaps than this look lopsided. */
 const LARGEST_BALANCED_GAP = 1.8;
@@ -53,7 +61,29 @@ const LARGEST_BALANCED_GAP = 1.8;
 /** Every difficulty that a player can choose, from the easiest to the hardest. */
 export const difficulties: Difficulty[] = [
   {
+    name: "Quick",
+    cellCount: QUICK_CELL_COUNT,
+    highestGridNumber: HIGHEST_GRID_NUMBER,
+    highestAverageGridNumber: Infinity,
+    recentPuzzlesToAvoid: 2,
+    givenNumberCounts: [1, 2],
+    sizeTargets: hardSizeTargets,
+    bigNumberSizeTargets: [],
+    // With only three products, large gaps are hard to avoid.
+    largestGap: Infinity,
+    shareWithOnlyLevel0: 1 / 2,
+    highestLevel: 1,
+    requiredLevels: [1],
+    hardSteps: { level: 1, most: Infinity },
+    fewestTechniques: 1,
+    mostZeros: Infinity,
+    mostZerosAtStart: Infinity,
+    allowsIsolatedPairs: false,
+    isSlowToFind: false,
+  },
+  {
     name: "Easy",
+    cellCount: CELL_COUNT,
     highestGridNumber: 130,
     highestAverageGridNumber: 28,
     // Its grid numbers are so small that the builder often has to give up on avoiding even one.
@@ -62,6 +92,7 @@ export const difficulties: Difficulty[] = [
     sizeTargets: [{ lowest: 0, highest: 130 }],
     bigNumberSizeTargets: [],
     largestGap: Infinity,
+    shareWithOnlyLevel0: 1 / 2,
     highestLevel: 2,
     requiredLevels: [],
     hardSteps: { level: 2, most: 2 },
@@ -73,6 +104,7 @@ export const difficulties: Difficulty[] = [
   },
   {
     name: "Medium",
+    cellCount: CELL_COUNT,
     highestGridNumber: 250,
     highestAverageGridNumber: Infinity,
     recentPuzzlesToAvoid: 2,
@@ -81,6 +113,7 @@ export const difficulties: Difficulty[] = [
     // With 250, the big number would have to be over Medium's limit.
     bigNumberSizeTargets: [upTo150],
     largestGap: LARGEST_BALANCED_GAP,
+    shareWithOnlyLevel0: 0,
     highestLevel: 3,
     requiredLevels: [3, 2],
     hardSteps: { level: 3, most: 1 },
@@ -92,6 +125,7 @@ export const difficulties: Difficulty[] = [
   },
   {
     name: "Difficult",
+    cellCount: CELL_COUNT,
     highestGridNumber: HIGHEST_GRID_NUMBER,
     highestAverageGridNumber: Infinity,
     recentPuzzlesToAvoid: 2,
@@ -99,6 +133,7 @@ export const difficulties: Difficulty[] = [
     sizeTargets: hardSizeTargets,
     bigNumberSizeTargets: hardBigNumberSizeTargets,
     largestGap: LARGEST_BALANCED_GAP,
+    shareWithOnlyLevel0: 0,
     highestLevel: 4,
     requiredLevels: [4, 3],
     hardSteps: { level: 4, most: 1 },
@@ -110,6 +145,7 @@ export const difficulties: Difficulty[] = [
   },
   {
     name: "Taxing",
+    cellCount: CELL_COUNT,
     highestGridNumber: HIGHEST_GRID_NUMBER,
     highestAverageGridNumber: Infinity,
     recentPuzzlesToAvoid: 2,
@@ -117,6 +153,7 @@ export const difficulties: Difficulty[] = [
     sizeTargets: hardSizeTargets,
     bigNumberSizeTargets: hardBigNumberSizeTargets,
     largestGap: LARGEST_BALANCED_GAP,
+    shareWithOnlyLevel0: 0,
     highestLevel: 6,
     requiredLevels: [5, 3],
     hardSteps: { level: 5, most: 1 },
@@ -128,6 +165,7 @@ export const difficulties: Difficulty[] = [
   },
   {
     name: "Mind-bending",
+    cellCount: CELL_COUNT,
     highestGridNumber: HIGHEST_GRID_NUMBER,
     highestAverageGridNumber: Infinity,
     recentPuzzlesToAvoid: 2,
@@ -135,6 +173,7 @@ export const difficulties: Difficulty[] = [
     sizeTargets: hardSizeTargets,
     bigNumberSizeTargets: hardBigNumberSizeTargets,
     largestGap: LARGEST_BALANCED_GAP,
+    shareWithOnlyLevel0: 0,
     highestLevel: 8,
     requiredLevels: [6, 4, 4],
     hardSteps: { level: 6, most: Infinity },

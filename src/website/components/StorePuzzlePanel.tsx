@@ -24,8 +24,8 @@ export function StorePuzzlePanel({
         </button>
       </div>
       <p class="two-row-note">
-        When you're entering numbers into the bottom strip, the 9th box of the
-        bottom strip from your puzzle goes in the 1st box of the second row
+        When you're entering numbers into the bottom strip, the 9th cell of the
+        bottom strip from your puzzle goes in the 1st cell of the second row
         here.
       </p>
       {problem !== null && (

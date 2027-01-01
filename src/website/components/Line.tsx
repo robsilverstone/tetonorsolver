@@ -1,3 +1,4 @@
+import { QUICK_CELL_COUNT } from "../../puzzle/puzzle.ts";
 import type { LineEntry } from "../../puzzle/puzzle.ts";
 import { NumberInput } from "./EntryInput.tsx";
 import type { NumberPlace } from "../board/board.ts";
@@ -48,8 +49,9 @@ export function Line(props: LineProps) {
     onSelect,
     onLeave,
   } = props;
+  const isQuick = shownLine.length === QUICK_CELL_COUNT;
   return (
-    <section class="line" aria-label="Bottom strip">
+    <section class={`line ${isQuick ? "quick" : ""}`} aria-label="Bottom strip">
       {shownLine.map((entry, lineIndex) => {
         const isHalfTyped = halfTypedNumber?.lineIndex === lineIndex;
         const puzzleClass = puzzleIndexes.includes(lineIndex)

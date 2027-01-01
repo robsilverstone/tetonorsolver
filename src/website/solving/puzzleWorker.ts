@@ -22,8 +22,15 @@ const tasks = {
 export type Tasks = typeof tasks;
 
 export type TaskRequest = {
+  taskId: number;
   taskName: keyof Tasks;
   parameters: unknown[];
+};
+
+export type TaskResponse = {
+  /** Which request this answers. */
+  taskId: number;
+  result: unknown;
 };
 
 function generatePuzzle(
@@ -35,5 +42,6 @@ function generatePuzzle(
 
 self.onmessage = ({ data }: MessageEvent<TaskRequest>) => {
   const runTask = tasks[data.taskName] as (...parameters: unknown[]) => unknown;
-  self.postMessage(runTask(...data.parameters));
+  const result = runTask(...data.parameters);
+  self.postMessage({ taskId: data.taskId, result } satisfies TaskResponse);
 };

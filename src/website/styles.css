@@ -10,8 +10,8 @@
   /* For anything that is wrong or ruled out. */
   --rejected-highlight: #ffbac7;
   --rejected-ink: #b0173f;
-  /* On a phone, the steps get whatever space the puzzle and its buttons leave. */
-  --steps-height: max(26vh, 100vh - 31.25rem);
+  /* On a phone, the steps get whatever space the puzzle leaves. */
+  --steps-height: max(26vh, 100vh - 28rem);
   font-family: Georgia, "Times New Roman", serif;
   color: var(--ink);
   background: var(--paper);
@@ -80,14 +80,37 @@ h1 {
   color: #fff;
 }
 
+/* The negative margin lines the icon up with the edge of the page's padding, and leaves plenty of room to press. */
+.help-button {
+  display: flex;
+  /* It gets narrower on the smallest phones, where the header is full. */
+  flex: 0 1 2.75rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -0.625rem 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.help-button .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.help-button:focus-visible,
 .mode:focus-visible {
   outline: 3px solid var(--pair-highlight);
   outline-offset: -3px;
 }
 
 main {
+  /* The space between the grid, the bottom strip, the buttons and the table. */
+  --puzzle-gap: 0.6875rem;
   display: grid;
-  gap: 0.75rem;
+  gap: var(--puzzle-gap);
   max-width: 40rem;
   margin: 0 auto;
   padding: 0.5rem 0.25rem;
@@ -134,7 +157,7 @@ button:disabled {
 .difficulty-menu {
   width: max-content;
   /* Closer to the puzzle than the usual gap. */
-  margin-bottom: -0.25rem;
+  margin-bottom: -0.1875rem;
 }
 
 .difficulty-menu > button {
@@ -167,7 +190,7 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.375rem;
-  margin-top: 0.5rem;
+  margin-top: var(--puzzle-gap);
 }
 
 .puzzle-actions > button,
@@ -181,6 +204,11 @@ button:disabled {
   padding: 0.25rem 0;
   font-size: 0.85rem;
   line-height: 1.2;
+}
+
+/* The same size as the button that opens the menu. */
+.action-menu .menu-options button {
+  font-size: 0.85rem;
 }
 
 .icon {
@@ -198,6 +226,11 @@ button:disabled {
   background: var(--pair-highlight);
 }
 
+/* On a narrow screen, these belong directly to the page, so that each can stick to the bottom of it. */
+.side {
+  display: contents;
+}
+
 /* Each cell draws its own right and bottom walls, which stay equally thick however far the page is zoomed. */
 .grid,
 .line {
@@ -212,8 +245,17 @@ button:disabled {
 
 .line {
   grid-template-columns: repeat(8, 1fr);
-  margin-top: 0.75rem;
+  margin-top: var(--puzzle-gap);
   border-width: 2px 0 0 2px;
+}
+
+/* A quick puzzle has 6 numbers instead of 16. */
+.grid.quick {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.line.quick {
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .cell {
@@ -445,8 +487,21 @@ input.selected,
   font-size: 1.1rem;
 }
 
-.hint-panel p {
+.panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hint-panel {
+  padding: 0;
+}
+
+.hint-question {
   margin: 0;
+  padding: 0.75rem;
 }
 
 .store-prompt {
@@ -599,6 +654,15 @@ input.selected,
   margin-bottom: 1.25rem;
 }
 
+.modal ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.modal ul li {
+  margin-bottom: 0.5rem;
+}
+
 /* This stays in view, so nobody has to scroll to the end to find the way out. */
 .modal-footer {
   position: sticky;
@@ -628,6 +692,35 @@ input.selected,
 
 .picture-grid .choice-calculation {
   height: 1.125rem;
+}
+
+/* These have their calculations filled in, so they need more room. */
+.picture-grid.quick,
+.picture-grid.pair {
+  width: 15rem;
+}
+
+.picture-grid.pair {
+  grid-template-columns: repeat(2, 1fr);
+  width: 10rem;
+}
+
+.picture-grid:is(.quick, .pair) .choice-calculation {
+  height: 1.75rem;
+}
+
+/* As wide as the grid above it. */
+.whole-line {
+  width: 15rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.whole-line .picture-entry {
+  flex: 1;
+}
+
+.whole-line .picture-entry:last-child {
+  margin-right: 0;
 }
 
 .picture-line {
@@ -708,8 +801,9 @@ input.selected,
   animation: appear 0s 0.4s both;
 }
 
-.cancel-button {
+.close-button {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 2.75rem;
@@ -798,6 +892,10 @@ input.selected,
     font-size: 1rem;
   }
 
+  .action-menu .menu-options button {
+    font-size: 1rem;
+  }
+
   .grid-number {
     height: 4.5rem;
     font-size: 2.75rem;
@@ -823,38 +921,73 @@ input.selected,
 
 @media (min-width: 62rem) {
   main {
+    --puzzle-gap: 0.75rem;
     grid-template-columns: minmax(0, 38rem) minmax(0, 24rem);
     align-items: start;
     justify-content: center;
-    gap: 1.5rem;
+    column-gap: 1.5rem;
     max-width: none;
     padding: 1.5rem;
   }
 
-  .difficulty-menu {
-    margin-bottom: -1rem;
-  }
-
-  .difficulty-menu,
   .puzzle,
   .pair-choices {
     grid-column: 1;
   }
 
-  .panel {
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     grid-column: 2;
     grid-row: 1 / span 2;
+    position: sticky;
     top: 1.5rem;
-    bottom: auto;
+    max-height: calc(100vh - 6rem);
   }
 
-  /* Lines up with the puzzle, not with the difficulty above it. */
-  .difficulty-menu ~ .panel {
-    grid-row: 2 / span 2;
+  .difficulty-menu {
+    flex: none;
+    width: auto;
+    margin: 0;
   }
 
+  .difficulty-menu > button {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .puzzle-actions {
+    flex: none;
+    grid-template-columns: none;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .action-row > button {
+    flex: 1 1 0;
+  }
+
+  .main-actions > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .panel {
+    position: static;
+  }
+
+  /* The steps scroll if they are taller than the screen. */
   .steps-panel {
-    max-height: calc(100vh - 9.5rem);
+    min-height: 0;
+    max-height: none;
   }
 
   .puzzle {

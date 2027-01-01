@@ -1,5 +1,4 @@
 import {
-  PAIR_COUNT,
   findDifferentPairs,
   findPlacementsInGrid,
   haveSameNumbers,
@@ -112,7 +111,7 @@ export function isFinished(board: Board): boolean {
   const givenLine = findGivenLine(board);
   return (
     board.cells.every(isComplete) &&
-    pairs.length === PAIR_COUNT &&
+    pairs.length === board.cells.length / 2 &&
     pairs.every(({ lineIndexes }) => lineIndexes.length === 2) &&
     givenLine.every((entry, index) => entry === board.givenLine?.[index])
   );

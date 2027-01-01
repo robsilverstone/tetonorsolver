@@ -1,4 +1,6 @@
 import { useState } from "preact/hooks";
+import { HowToPlayModal } from "./components/HowToPlayModal.tsx";
+import { Icon } from "./components/Icon.tsx";
 import { PuzzlePage } from "./PuzzlePage.tsx";
 
 const modes = ["New puzzle", "Solver"] as const;
@@ -9,6 +11,7 @@ export function App() {
   const [currentMode, setCurrentMode] = useState<Mode>("New puzzle");
   /** What is being worked out in the background, or null if nothing is. Both modes share one background worker. */
   const [workingMessage, setWorkingMessage] = useState<string | null>(null);
+  const [showsHowToPlay, setShowsHowToPlay] = useState(false);
 
   // Both puzzles stay on the page, so that changing modes never loses anything.
   return (
@@ -29,6 +32,15 @@ export function App() {
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          class="help-button"
+          aria-label="How to play"
+          title="How to play"
+          onClick={() => setShowsHowToPlay(true)}
+        >
+          <Icon name="help" />
+        </button>
       </header>
       {modes.map((mode) => (
         <PuzzlePage
@@ -39,6 +51,9 @@ export function App() {
           onWorkingMessageChange={setWorkingMessage}
         />
       ))}
+      {showsHowToPlay && (
+        <HowToPlayModal onClose={() => setShowsHowToPlay(false)} />
+      )}
     </>
   );
 }

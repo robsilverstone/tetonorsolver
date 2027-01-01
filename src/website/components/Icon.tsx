@@ -47,8 +47,14 @@ const icons = {
       <path d="m5.082 11.09 8.828 8.828" />
     </>
   ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+    </>
+  ),
   open: <path d="m6 9 6 6 6-6" />,
-  cancel: <path d="M18 6 6 18M6 6l12 12" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
 };
 
 type IconProps = { name: keyof typeof icons };

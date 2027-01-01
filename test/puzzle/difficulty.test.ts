@@ -10,7 +10,7 @@ function measure(name: string, levels: number[], techniqueCount = 4): number {
 test("goes from the easiest difficulty to the hardest", () => {
   assert.deepEqual(
     difficulties.map(({ name }) => name),
-    ["Easy", "Medium", "Difficult", "Taxing", "Mind-bending"],
+    ["Quick", "Easy", "Medium", "Difficult", "Taxing", "Mind-bending"],
   );
 });
 

@@ -21,16 +21,16 @@ import {
   findLineSlots,
   haveSameNumbers,
   includesPair,
-  PAIR_COUNT,
+  countPairs,
 } from "../../puzzle/puzzle.ts";
 import type { NumberPair, Puzzle } from "../../puzzle/puzzle.ts";
 import { findEnteredLine, findGivenLine, isComplete } from "../board/board.ts";
 import type { Board, Operation } from "../board/board.ts";
 import { listPairChoices } from "../board/pairChoices.ts";
-import { createPuzzleFromBoard, mistakeProblem } from "./boardSolver.ts";
+import { createPuzzle, removeMistakes } from "./boardSolver.ts";
 import type { Problem } from "./boardSolver.ts";
-import { layOutSolution } from "./solutionLayout.ts";
-import type { PairLayout } from "./solutionLayout.ts";
+import { countClashes, layOutSolution } from "./solutionLayout.ts";
+import type { Clashes, PairLayout } from "./solutionLayout.ts";
 
 const severalSolutionsAdvice =
   "This puzzle has more than one solution from here, so more than one " +
@@ -81,17 +81,33 @@ export type Hint = {
   parts: HintPart[];
 };
 
-/** Points towards the next pair to find, from where the player has got to. */
-export function findHint(board: Board): Hint | Problem {
-  const puzzle = createPuzzleFromBoard(board);
+/** What the player has wrong, which takes the place of a hint until it is put right. */
+export type Mistakes = {
+  clashes: Clashes;
+  message: string;
+};
+
+/** Points out any mistakes, or else points towards the next pair to find, from where the player has got to. */
+export function findHint(board: Board): Hint | Mistakes | Problem {
+  const result = removeMistakes(board);
+  if ("problem" in result) {
+    return result;
+  }
+  const { clashes } = result;
+  const mistakeCount = countClashes(clashes);
+  if (mistakeCount > 0) {
+    const message =
+      mistakeCount === 1
+        ? "This cell is not filled in correctly."
+        : "These cells are not filled in correctly.";
+    return { clashes, message };
+  }
+  const puzzle = createPuzzle(board, findEnteredLine(board));
   if ("problem" in puzzle) {
     return puzzle;
   }
   const state = findCurrentState(puzzle, board);
-  if (state === null || !hasSolutionThatFits(puzzle, board)) {
-    return mistakeProblem;
-  }
-  if (state.placed.length === PAIR_COUNT) {
+  if (state.placed.length === countPairs(puzzle)) {
     return { problem: "You have found every pair." };
   }
   const stage = findNextStage(state, board.showcasedTechnique);
@@ -341,18 +357,15 @@ function askAboutPlace(
     : "What pairs could use this bottom strip number?";
 }
 
-/** Works out where the player has got to, or returns null if their pairs cannot all be used together. */
-function findCurrentState(puzzle: Puzzle, board: Board): SolverState | null {
+/** Works out where the player has got to. The board must have no mistakes, so its pairs can all be used together. */
+function findCurrentState(puzzle: Puzzle, board: Board): SolverState {
   // This counts the same possible pairs as the table lists.
   const givenPuzzle = { ...puzzle, line: findGivenLine(board) };
   const state = createStateWithKnownPairs(
     givenPuzzle,
     listKnownPairs(board),
     findEnteredLine(board),
-  );
-  if (state === null) {
-    return null;
-  }
+  )!;
   return updateLine(leaveOutDisabledPairs(state, board));
 }
 
@@ -392,10 +405,6 @@ function locateSubject(subject: Subject, board: Board): HintPlace {
     lineIndexes:
       emptyIndexes.length > 0 ? emptyIndexes : matchingIndexes.slice(0, 1),
   };
-}
-
-function hasSolutionThatFits(puzzle: Puzzle, board: Board): boolean {
-  return !generateSolutionsThatFit(puzzle, board).next().done;
 }
 
 function hasSeveralSolutionsThatFit(puzzle: Puzzle, board: Board): boolean {

@@ -75,7 +75,7 @@ test(
     "given numbers",
   () => {
     const random = createSeededRandom(1);
-    const [easy, medium] = difficulties;
+    const [, easy, medium] = difficulties;
     for (let count = 0; count < 100; count++) {
       const puzzle = buildPuzzle({
         // Easy puzzles are much quicker to build, so most of them are easy.

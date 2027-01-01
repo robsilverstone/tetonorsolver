@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import { ChoiceContents } from "./PairChoicesTable.tsx";
+import { PanelHeader } from "./PanelHeader.tsx";
 import type { Explanation, SolutionStage } from "../solving/solutionPath.ts";
 import { shortenTechniqueName } from "../explanations/techniqueExplanations.ts";
 
@@ -14,6 +15,7 @@ type StepsPanelProps = {
   onPressStep: (stepIndex: number) => void;
   onSelectSolution: (solutionIndex: number) => void;
   onOpenTechnique: (techniqueName: string) => void;
+  onClose: () => void;
 };
 
 /** The line under each step, in pixels. */
@@ -29,6 +31,7 @@ export function StepsPanel(props: StepsPanelProps) {
     onPressStep,
     onSelectSolution,
     onOpenTechnique,
+    onClose,
   } = props;
   const list = useRef<HTMLOListElement>(null);
 
@@ -47,7 +50,8 @@ export function StepsPanel(props: StepsPanelProps) {
     stepIndex === highlightedStepIndex ? "step highlighted" : "step";
 
   return (
-    <section class="panel steps-panel" aria-label="Steps">
+    <section class="panel steps-panel" aria-label="Solution">
+      <PanelHeader title="Solution" onClose={onClose} />
       {solutionCount > 1 && (
         <div class="solution-switcher">
           <button

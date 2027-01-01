@@ -8,7 +8,7 @@ import type { PairLayout } from "./solutionLayout.ts";
 import type { SolutionStage } from "./solutionPath.ts";
 
 /** What the player is looking at in a solved puzzle. */
-export type SolutionView = SolvedBoard & {
+export type SolutionView = Pick<SolvedBoard, "solutions"> & {
   solutionIndex: number;
   /** The stages that lead to this solution. */
   stages: SolutionStage[];

@@ -6,7 +6,6 @@ import {
   findLineSlots,
   listPairNumbers,
   numbersFitLine,
-  PAIR_COUNT,
   usesGridNumber,
 } from "./puzzle.ts";
 import type { LineSlot, NumberPair, Puzzle, Solution } from "./puzzle.ts";
@@ -41,7 +40,7 @@ function* generatePairings(
   possiblePairs: NumberPair[],
   chosenPairs: NumberPair[],
 ): Generator<NumberPair[]> {
-  if (chosenPairs.length === PAIR_COUNT) {
+  if (remainingGridNumbers.length === 0) {
     yield chosenPairs;
     return;
   }

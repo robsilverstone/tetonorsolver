@@ -1,4 +1,4 @@
-import { haveSameNumbers, PAIR_COUNT } from "../puzzle/puzzle.ts";
+import { countPairs, haveSameNumbers } from "../puzzle/puzzle.ts";
 import type { PairPlacement, Puzzle } from "../puzzle/puzzle.ts";
 import {
   createInitialState,
@@ -317,7 +317,7 @@ function measureStage({ level, eliminations }: SolvingStage): number[] {
 /** Finds one stage of solving a puzzle at a time, and stops early if the next part can only be guessed. */
 export function* generateStages(puzzle: Puzzle): Generator<SolvingStage> {
   let state = createInitialState(puzzle);
-  while (state.placed.length < PAIR_COUNT) {
+  while (state.placed.length < countPairs(puzzle)) {
     const stage = findEasiestStage(state);
     if (stage === null) {
       return;
@@ -330,7 +330,7 @@ export function* generateStages(puzzle: Puzzle): Generator<SolvingStage> {
 /** Lists every stage of solving a puzzle, or returns null if part of it can only be guessed. */
 export function findEveryStage(puzzle: Puzzle): SolvingStage[] | null {
   const stages = [...generateStages(puzzle)];
-  return stages.length === PAIR_COUNT ? stages : null;
+  return stages.length === countPairs(puzzle) ? stages : null;
 }
 
 export function finishStage(

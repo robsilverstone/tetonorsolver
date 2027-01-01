@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { findAllSolutions } from "../../../src/puzzle/bruteForceSolver.ts";
 import { usesGridNumber } from "../../../src/puzzle/puzzle.ts";
 import type { Puzzle } from "../../../src/puzzle/puzzle.ts";
 import {
@@ -37,6 +38,7 @@ import type { TechniquePuzzle } from "../../../src/website/devPuzzles/devPuzzles
 import {
   addPairsToBoard,
   countClashes,
+  layOutSolution,
   layOutStage,
 } from "../../../src/website/solving/solutionLayout.ts";
 import type { Clashes } from "../../../src/website/solving/solutionLayout.ts";
@@ -85,7 +87,7 @@ function explainFirstSolution(board: Board): SolutionStage[] {
 
 function findHintSuccessfully(board: Board): Hint {
   const result = findHint(board);
-  assert.ok(!("problem" in result));
+  assert.ok("parts" in result);
   return result;
 }
 
@@ -222,10 +224,6 @@ test("line numbers left from a deleted pair do not get in the way", () => {
   const board = createBoard(examplePuzzle);
   const line = board.line.with(8, 21);
   const boardWithLeftover = { ...board, line, deducedLineIndexes: [8] };
-  assert.deepEqual(
-    findHintSuccessfully(boardWithLeftover),
-    findHintSuccessfully(board),
-  );
   const { solutions } = solveSuccessfully(boardWithLeftover);
   assert.deepEqual(
     addPairsToBoard(boardWithLeftover, solutions[0]).line,
@@ -252,25 +250,73 @@ test("every step can be shown on the board", () => {
   }
 });
 
+test("solving replaces whatever the player has wrong", () => {
+  const board = createBoard(examplePuzzle);
+  const boardsWithMistakes = [
+    // A calculation that does not make its grid number, and one that does.
+    createBoard(examplePuzzle, {
+      0: { firstOperand: 18, operation: "+", secondOperand: 21 },
+    }),
+    createBoard(examplePuzzle, {
+      0: { firstOperand: 18, operation: "+", secondOperand: 20 },
+    }),
+    createBoard(examplePuzzle, {
+      0: { firstOperand: 99 },
+      1: { operation: "+" },
+      5: { secondOperand: 1 },
+    }),
+    { ...board, line: examplePuzzle.line.with(8, 21) },
+    // One of the puzzle's own numbers changed, and another removed.
+    { ...board, line: examplePuzzle.line.with(1, 7).with(2, null) },
+  ];
+  for (const boardWithMistakes of boardsWithMistakes) {
+    const { correctBoard, solutions } = solveSuccessfully(boardWithMistakes);
+    assert.equal(solutions.length, 1);
+    const solvedBoard = addPairsToBoard(correctBoard, solutions[0]);
+    assertSolved(board, solvedBoard);
+    assert.deepEqual(solvedBoard.line, exampleSolutionLine);
+    assert.deepEqual(
+      explainSolvedBoard(correctBoard, solutions, 0).map(({ title }) => title),
+      explainFirstSolution(board).map(({ title }) => title),
+    );
+  }
+});
+
+test("solving keeps what the player has right beside a mistake", () => {
+  const board = createBoard(examplePuzzle, {
+    0: { firstOperand: 99 },
+    1: { firstOperand: 50, operation: "×", secondOperand: 10 },
+  });
+  const { correctBoard } = solveSuccessfully(board);
+  assert.equal(correctBoard.cells[0].firstOperand, null);
+  assert.equal(correctBoard.cells[1].firstOperand, 50);
+  assert.equal(correctBoard.cells[1].secondOperand, 10);
+});
+
+test("a hint only points out mistakes until they are gone", () => {
+  const messagesByBoard: [Board, string][] = [
+    [
+      createBoard(examplePuzzle, { 0: { firstOperand: 99 } }),
+      "This cell is not filled in correctly.",
+    ],
+    [
+      createBoard(examplePuzzle, {
+        0: { firstOperand: 99 },
+        2: { firstOperand: 98 },
+      }),
+      "These cells are not filled in correctly.",
+    ],
+  ];
+  for (const [board, message] of messagesByBoard) {
+    const clashes = checkSuccessfully(board);
+    assert.deepEqual(findHint(board), { clashes, message });
+  }
+});
+
 test("explains what is wrong when a board cannot be solved", () => {
   const problemsByBoard: [Board, RegExp][] = [
     [createEmptyBoard(), /Fill in all 16 large numbers/],
-    [
-      createBoard(examplePuzzle, {
-        0: { firstOperand: 18, operation: "+", secondOperand: 21 },
-      }),
-      /18 \+ 21 does not make 38/,
-    ],
-    [
-      createBoard(examplePuzzle, {
-        0: { firstOperand: 18, operation: "+", secondOperand: 20 },
-      }),
-      /Something you have filled in does not lead to a solution/,
-    ],
-    [
-      { ...createBoard(examplePuzzle), line: examplePuzzle.line.with(8, 21) },
-      /Something you have filled in/,
-    ],
+    [createBoard(puzzleWithNoSolution), /This puzzle has no solution/],
     [
       createBoard({ ...examplePuzzle, line: [9, 6, ...Array(14).fill(null)] }),
       /ascending order/,
@@ -775,7 +821,9 @@ test("checking finds nothing wrong only if the board can be solved", () => {
     const isCorrect = countClashes(checkSuccessfully(mixedBoard)) === 0;
     assert.equal(
       isCorrect,
-      !("problem" in solveBoard(mixedBoard)),
+      findAllSolutions(puzzle).some(
+        (solution) => layOutSolution(solution, mixedBoard) !== null,
+      ),
       describePuzzle(puzzle),
     );
     correctCount += isCorrect ? 1 : 0;

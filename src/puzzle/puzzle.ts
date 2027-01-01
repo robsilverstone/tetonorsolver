@@ -1,5 +1,7 @@
 export const CELL_COUNT = 16;
-export const PAIR_COUNT = 8;
+
+/** A quick puzzle has far fewer grid numbers than the others. */
+export const QUICK_CELL_COUNT = 6;
 
 /** A blank entry in the line is null. */
 export type LineEntry = number | null;
@@ -33,15 +35,16 @@ export type LineSlot = {
 };
 
 export function assertValidPuzzle(puzzle: Puzzle): void {
-  if (puzzle.grid.length !== CELL_COUNT) {
+  if (![CELL_COUNT, QUICK_CELL_COUNT].includes(puzzle.grid.length)) {
     throw new Error(
-      `The grid must have ${CELL_COUNT} numbers, but it has ` +
+      `The grid must have ${CELL_COUNT} numbers, or ${QUICK_CELL_COUNT} ` +
+        "for a quick puzzle, but it has " +
         `${puzzle.grid.length}.`,
     );
   }
-  if (puzzle.line.length !== CELL_COUNT) {
+  if (puzzle.line.length !== puzzle.grid.length) {
     throw new Error(
-      `The bottom strip must have ${CELL_COUNT} entries, but it has ` +
+      `The bottom strip must have ${puzzle.grid.length} entries, but it has ` +
         `${puzzle.line.length}.`,
     );
   }
@@ -61,6 +64,11 @@ export function assertValidPuzzle(puzzle: Puzzle): void {
       );
     }
   }
+}
+
+/** Each pair uses two grid numbers: its sum and its product. */
+export function countPairs({ grid }: Puzzle): number {
+  return grid.length / 2;
 }
 
 export function findGivenNumbers(line: LineEntry[]): number[] {
@@ -273,7 +281,7 @@ export function listPairNumbers(pairs: NumberPair[]): number[] {
 }
 
 /**
- * Builds a solution from its eight pairs. Where the grid repeats a number, the matching cells are
+ * Builds a solution from its pairs. Where the grid repeats a number, the matching cells are
  * interchangeable, so they are filled in reading order and equal solutions always look the same.
  */
 export function createSolution(puzzle: Puzzle, pairs: NumberPair[]): Solution {

@@ -1,13 +1,12 @@
-import { generateSolutions } from "../../puzzle/bruteForceSolver.ts";
-import type { Puzzle, Solution } from "../../puzzle/puzzle.ts";
+import type { Solution } from "../../puzzle/puzzle.ts";
 import { findGivenLine } from "../board/board.ts";
 import type { Board, NumberPlace } from "../board/board.ts";
 import { createPuzzle, noSolutionProblem } from "./boardSolver.ts";
 import type { Problem } from "./boardSolver.ts";
+import { findClosestSolution, removeClashes } from "./closestSolution.ts";
 import {
   addPairsToBoard,
   countClashes,
-  findClashes,
   layOutSolution,
 } from "./solutionLayout.ts";
 import type { Clashes } from "./solutionLayout.ts";
@@ -59,39 +58,10 @@ export function findCorrectNumber(
   if ("lineIndex" in place) {
     return solution.line[place.lineIndex];
   }
-  const boardWithoutClashes = removeClashingFields(board, clashes);
+  const boardWithoutClashes = removeClashes(board, clashes);
   const layout = layOutSolution(solution, boardWithoutClashes)!;
   const { cells } = addPairsToBoard(boardWithoutClashes, layout);
   return cells[place.cellIndex][place.field]!;
-}
-
-function removeClashingFields(board: Board, { fieldsByCell }: Clashes): Board {
-  const cells = board.cells.map((cell, cellIndex) => {
-    const blankFields = fieldsByCell[cellIndex].map((field) => [field, null]);
-    return { ...cell, ...Object.fromEntries(blankFields) };
-  });
-  return { ...board, cells };
-}
-
-/** Finds the solution that clashes least with the board, or null if the puzzle has no solution. */
-function findClosestSolution(
-  puzzle: Puzzle,
-  board: Board,
-): { solution: Solution; clashes: Clashes } | null {
-  let closest: { solution: Solution; clashes: Clashes } | null = null;
-  for (const solution of generateSolutions(puzzle)) {
-    const clashes = findClashes(solution, board);
-    if (
-      closest === null ||
-      countClashes(clashes) < countClashes(closest.clashes)
-    ) {
-      closest = { solution, clashes };
-    }
-    if (countClashes(clashes) === 0) {
-      break;
-    }
-  }
-  return closest;
 }
 
 /** Fills in any signs and line numbers that are missing, but only if every small number is there. */

@@ -1,9 +1,9 @@
 import { findDeadEnd } from "./deadEnd.ts";
 import {
   assertValidPuzzle,
+  countPairs,
   createSolution,
   haveSameNumbers,
-  PAIR_COUNT,
 } from "../puzzle/puzzle.ts";
 import type {
   LineEntry,
@@ -56,7 +56,7 @@ export function solveByDeduction(puzzle: Puzzle): SolvingResult {
 
   function solveFrom(startingState: SolverState, guessDepth: number): void {
     let state = startingState;
-    while (state.placed.length < PAIR_COUNT) {
+    while (state.placed.length < countPairs(puzzle)) {
       const deadEnd = findDeadEnd(state);
       if (deadEnd !== null) {
         steps.push(createDeadEndStep(state, deadEnd.problem, guessDepth));

@@ -6,7 +6,7 @@ import {
 import type { SolvingStep } from "../logic/deductiveSolver.ts";
 import { difficulties } from "../puzzle/difficulty.ts";
 import type { Difficulty } from "../puzzle/difficulty.ts";
-import { findDifferentPairs } from "../puzzle/puzzle.ts";
+import { findDifferentPairs, QUICK_CELL_COUNT } from "../puzzle/puzzle.ts";
 import type { Puzzle, Solution } from "../puzzle/puzzle.ts";
 import { buildPuzzle } from "../puzzle/puzzleBuilder.ts";
 import type { BuilderOptions } from "../puzzle/puzzleBuilder.ts";
@@ -14,7 +14,6 @@ import { findEveryStage, listTechniqueNames } from "../logic/solvingStage.ts";
 import { describeRuledOut } from "../logic/techniques/technique.ts";
 
 const DEFAULT_DIFFICULTY = "Medium";
-const GRID_WIDTH = 4;
 const CELL_WIDTH = 16;
 const BLANK = "_";
 
@@ -24,7 +23,8 @@ const USAGE = `Usage:
   npm run generate -- [difficulty] [number of blanks]
       Difficulties: ${difficultyNames.join(", ")}.
   npm run solve -- "<16 grid numbers>" \
-"<16 bottom strip entries, with ${BLANK} for a blank>"`;
+"<16 bottom strip entries, with ${BLANK} for a blank>"
+      A quick puzzle has ${QUICK_CELL_COUNT} of each.`;
 
 function main([command, ...values]: string[]): void {
   if (command === "generate" && values.length <= 2) {
@@ -103,8 +103,9 @@ function describeSolvedCells(puzzle: Puzzle, solution: Solution): string[] {
 
 function formatGrid(cells: string[]): string {
   const rows: string[] = [];
-  for (let start = 0; start < cells.length; start += GRID_WIDTH) {
-    const rowCells = cells.slice(start, start + GRID_WIDTH);
+  const gridWidth = cells.length === QUICK_CELL_COUNT ? 3 : 4;
+  for (let start = 0; start < cells.length; start += gridWidth) {
+    const rowCells = cells.slice(start, start + gridWidth);
     const row = rowCells.map((cell) => cell.padEnd(CELL_WIDTH)).join("");
     rows.push(row.trimEnd());
   }

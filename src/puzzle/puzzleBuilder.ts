@@ -1,12 +1,7 @@
 import { hasExactlyOneSolution } from "./bruteForceSolver.ts";
 import { measureDistance } from "./difficulty.ts";
 import type { Difficulty, SizeTarget } from "./difficulty.ts";
-import {
-  CELL_COUNT,
-  findIsolatedPairs,
-  listPairNumbers,
-  PAIR_COUNT,
-} from "./puzzle.ts";
+import { countPairs, findIsolatedPairs, listPairNumbers } from "./puzzle.ts";
 import type { NumberPair, Puzzle } from "./puzzle.ts";
 import {
   countStagesAtOnce,
@@ -33,6 +28,7 @@ export type BuilderOptions = {
 
 /** What the pairs in one puzzle have to be like. */
 type PairRules = {
+  pairCount: number;
   allowedPairs: NumberPair[];
   canRepeatGridNumbers: boolean;
   sizeTarget: SizeTarget;
@@ -56,7 +52,7 @@ export const HIGHEST_LINE_NUMBER = Math.ceil(
   HIGHEST_GRID_NUMBER / LOWEST_GRID_NUMBER,
 );
 
-/** Half of all puzzles have 16 different grid numbers. The rest are left to chance, and nearly all of them repeat one. */
+/** Half of all puzzles have no repeated grid numbers. The rest are left to chance, and nearly all of them repeat one. */
 export const SHARE_THAT_CAN_REPEAT = 1 / 2;
 
 /** The share of puzzles where one number is clearly larger than the rest, in the difficulties that have them. */
@@ -89,12 +85,17 @@ export function buildPuzzle({
   if (
     !Number.isInteger(blankCount) ||
     blankCount < 0 ||
-    blankCount > CELL_COUNT
+    blankCount > difficulty.cellCount
   ) {
     throw new Error(
-      `The number of blanks must be a whole number from 0 to ${CELL_COUNT}.`,
+      `The number of blanks must be a whole number from 0 to ` +
+        `${difficulty.cellCount}.`,
     );
   }
+  const stepRules =
+    random() < difficulty.shareWithOnlyLevel0
+      ? allowOnlyLevel0(difficulty)
+      : difficulty;
   // Choosing again for each attempt would favour the kinds of puzzle that are easier to build.
   const hasOneBigNumber =
     difficulty.bigNumberSizeTargets.length > 0 &&
@@ -114,6 +115,7 @@ export function buildPuzzle({
   // If nothing can be found, this avoids one puzzle fewer each time, starting with the oldest.
   for (let count = gridsToAvoid.length; count >= 0; count--) {
     const pairRules: PairRules = {
+      pairCount: difficulty.cellCount / 2,
       allowedPairs: listAllowedPairs(
         highestGridNumber,
         gridsToAvoid.slice(0, count).flat(),
@@ -124,7 +126,7 @@ export function buildPuzzle({
       largestGap: difficulty.largestGap,
       highestAverageGridNumber: difficulty.highestAverageGridNumber,
     };
-    const puzzle = tryToBuild(pairRules, blankCount, difficulty, random);
+    const puzzle = tryToBuild(pairRules, blankCount, stepRules, random);
     if (puzzle !== null) {
       return puzzle;
     }
@@ -134,11 +136,22 @@ export function buildPuzzle({
   );
 }
 
+function allowOnlyLevel0(difficulty: Difficulty): Difficulty {
+  return {
+    ...difficulty,
+    highestLevel: 0,
+    requiredLevels: [],
+    fewestTechniques: 0,
+    mostZeros: Infinity,
+    mostZerosAtStart: Infinity,
+  };
+}
+
 function chooseBlankCount(
-  { givenNumberCounts }: Difficulty,
+  { cellCount, givenNumberCounts }: Difficulty,
   random: RandomSource,
 ): number {
-  return CELL_COUNT - chooseRandom(givenNumberCounts, random);
+  return cellCount - chooseRandom(givenNumberCounts, random);
 }
 
 function tryToBuild(
@@ -201,7 +214,7 @@ function measurePuzzle(puzzle: Puzzle, difficulty: Difficulty): number {
     }
     stages.push(stage);
   }
-  if (stages.length < PAIR_COUNT) {
+  if (stages.length < countPairs(puzzle)) {
     return Infinity;
   }
   const levels = stages.map(({ level }) => level);
@@ -250,10 +263,11 @@ function createDraftWithOneSolution(
     if (pairs === null) {
       return null;
     }
+    const cellCount = pairs.length * 2;
     const draft = {
       pairs,
-      blankIndexes: shuffleIndexes(random).slice(0, blankCount),
-      gridOrder: shuffleIndexes(random),
+      blankIndexes: shuffleIndexes(cellCount, random).slice(0, blankCount),
+      gridOrder: shuffleIndexes(cellCount, random),
     };
     if (hasExactlyOneSolution(createPuzzle(draft))) {
       return draft;
@@ -267,7 +281,7 @@ function drawPairs(
 ): NumberPair[] | null {
   for (let draw = 0; draw < MAXIMUM_DRAWS; draw++) {
     const pairs: NumberPair[] = [];
-    while (pairs.length < PAIR_COUNT) {
+    while (pairs.length < pairRules.pairCount) {
       const pair = chooseRandom(pairRules.allowedPairs, random);
       if (areRepeatsAllowed([...pairs, pair], pairRules)) {
         pairs.push(pair);
@@ -311,7 +325,7 @@ function areSizesRight(
   return (
     sizeTarget.lowest <= targetNumber &&
     targetNumber <= sizeTarget.highest &&
-    total / CELL_COUNT <= highestAverageGridNumber &&
+    total / largestFirst.length <= highestAverageGridNumber &&
     areGapsSmallEnough(largestFirst, largestGap)
   );
 }
@@ -373,7 +387,7 @@ function replaceOnePair(
   random: RandomSource,
 ): Draft {
   while (true) {
-    const replacedIndex = chooseRandomIndex(PAIR_COUNT, random);
+    const replacedIndex = chooseRandomIndex(draft.pairs.length, random);
     const newPair = chooseRandom(pairRules.allowedPairs, random);
     const pairs = draft.pairs.map((pair, index) =>
       index === replacedIndex ? newPair : pair,
@@ -388,7 +402,7 @@ function replaceOnePair(
 }
 
 function moveOneBlank(draft: Draft, random: RandomSource): Draft {
-  const shuffledIndexes = shuffleIndexes(random);
+  const shuffledIndexes = shuffleIndexes(draft.gridOrder.length, random);
   const newBlankIndex = shuffledIndexes.find(
     (index) => !draft.blankIndexes.includes(index),
   );
@@ -406,8 +420,8 @@ function listNumbersUpTo(highest: number): number[] {
   return Array.from({ length: highest }, (_, index) => index + 1);
 }
 
-function shuffleIndexes(random: RandomSource): number[] {
-  const indexes = Array.from({ length: CELL_COUNT }, (_, index) => index);
+function shuffleIndexes(length: number, random: RandomSource): number[] {
+  const indexes = Array.from({ length }, (_, index) => index);
   for (let index = indexes.length - 1; index > 0; index--) {
     const otherIndex = chooseRandomIndex(index + 1, random);
     [indexes[index], indexes[otherIndex]] = [
