@@ -257,7 +257,7 @@ input.selected,
 .grid-number {
   display: block;
   height: 2.75rem;
-  font-size: clamp(1.6rem, 7.5vw, 2.75rem);
+  font-size: clamp(1.44rem, 7vw, 2.475rem);
   font-weight: 500;
 }
 
@@ -462,6 +462,10 @@ input.selected,
 .store-panel button {
   flex: none;
   padding: 0.25rem 0.75rem;
+}
+
+.store-panel .two-row-note {
+  margin-top: 0.5rem;
 }
 
 .store-panel .store-problem {
@@ -796,6 +800,7 @@ input.selected,
 
   .grid-number {
     height: 4.5rem;
+    font-size: 2.75rem;
   }
 
   .calculation input {
@@ -808,6 +813,11 @@ input.selected,
 
   .line {
     grid-template-columns: repeat(16, 1fr);
+  }
+
+  /* The bottom strip has only one row here. */
+  .two-row-note {
+    display: none;
   }
 }
 
