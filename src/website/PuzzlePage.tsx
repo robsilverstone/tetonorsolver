@@ -79,6 +79,13 @@ import {
   listShownPairs,
 } from "./solving/solutionView.ts";
 import type { SolutionView } from "./solving/solutionView.ts";
+import { shortenTechniqueName } from "./explanations/techniqueExplanations.ts";
+import {
+  findSolvedByHandEvents,
+  rememberHelp,
+  rememberSolvedBySite,
+} from "./usage/solvedByHand.ts";
+import { countEveryUse, countFirstUse } from "./usage/usageEvents.ts";
 import { useIsWideScreen } from "./useIsWideScreen.ts";
 
 const correctSoFarMessage = "Everything you have filled in so far is correct.";
@@ -110,6 +117,9 @@ type OpenViews = {
   hintView: HintView | null;
   clashes: Clashes | null;
 };
+
+/** Where the player can fill things in. */
+type PuzzleArea = "grid" | "line";
 
 /** Something that the player tapped, to see what it is paired with. */
 type TappedPlace = { cellIndex: number } | { lineIndex: number };
@@ -151,6 +161,8 @@ export function PuzzlePage({
   const [openTechnique, setOpenTechnique] = useState<string | null>(null);
   const puzzleElement = useRef<HTMLDivElement>(null);
   const isWideScreen = useIsWideScreen();
+  /** The start of the name of everything that gets counted here. */
+  const tabName = isForRandomPuzzles ? "new puzzle" : "solver";
 
   const shownPairs =
     solutionView === null ? [] : listShownPairs(solutionView, board);
@@ -248,6 +260,18 @@ export function PuzzlePage({
     return highlightHint(hint.parts[highlightedPartIndex], board);
   }
 
+  function countUse(name: string) {
+    countEveryUse(`${tabName}/${name}`);
+  }
+
+  /** Makes a button count each press before doing what it is for. */
+  function counted(name: string, action: () => void): () => void {
+    return () => {
+      countUse(name);
+      action();
+    };
+  }
+
   function closePanels() {
     setSolutionView(null);
     setHintView(null);
@@ -302,6 +326,7 @@ export function PuzzlePage({
       if ("problem" in result) {
         setMessage(result.problem);
       } else {
+        rememberSolvedBySite(board);
         await showSolution(result.correctBoard, result.solutions, 0);
         setBoard({ ...result.correctBoard, wasSolvedBySite: true });
         setWantsPairChoices(true);
@@ -349,6 +374,7 @@ export function PuzzlePage({
   function partlySolve() {
     closePanels();
     if (isGridFilled) {
+      rememberHelp(board);
       setWantsPairChoices(true);
       rememberOpenViews();
     } else {
@@ -444,6 +470,7 @@ export function PuzzlePage({
     // A hint stays open, because it may still be true afterwards.
     return runTaskBesidePanels(async () => {
       const result = await runInBackground("findCorrectNumber", board, place);
+      rememberHelp(board);
       if (typeof result !== "number") {
         setMessage(result.problem);
       } else if (result === findNumber(board, place)) {
@@ -522,13 +549,14 @@ export function PuzzlePage({
     showAfterTyping(
       changeCell(board, cellIndex, (cell) => typeInCell(cell, field, value)),
       `${field} ${cellIndex}`,
+      "grid",
     );
   }
 
   function typeInLine(lineIndex: number, value: number) {
     const place = `line ${lineIndex}`;
     if (fitsBetweenNeighbours(board, lineIndex, value)) {
-      showAfterTyping(changeLine(board, lineIndex, value), place);
+      showAfterTyping(changeLine(board, lineIndex, value), place, "line");
     } else {
       showHalfTypedNumber({ lineIndex, number: value }, `typing in ${place}`);
     }
@@ -537,7 +565,7 @@ export function PuzzlePage({
   function deleteFromLine(lineIndex: number, value: number | null) {
     const place = `line ${lineIndex}`;
     if (value === null || fitsBetweenNeighbours(board, lineIndex, value)) {
-      showAfterDeleting(changeLine(board, lineIndex, value), place);
+      showAfterDeleting(changeLine(board, lineIndex, value), place, "line");
     } else {
       showHalfTypedNumber(
         { lineIndex, number: value },
@@ -579,19 +607,49 @@ export function PuzzlePage({
     showBoard(changedBoard);
   }
 
-  function showAfterTyping(changedBoard: Board, place: string) {
-    changeBoard(changedBoard, `typing in ${place}`);
+  /** Changes the board because of what the player entered, and not because they asked the site to do it. */
+  function changeByHand(
+    changedBoard: Board,
+    edit: string | null,
+    area: PuzzleArea,
+  ) {
+    if (!haveSameEntries(board, changedBoard)) {
+      countFirstUse(`${tabName}/${area}`);
+      countIfSolvedByHand(changedBoard);
+    }
+    changeBoard(changedBoard, edit);
   }
 
-  function showAfterDeleting(changedBoard: Board, place: string) {
-    changeBoard(changedBoard, `deleting from ${place}`);
+  async function countIfSolvedByHand(changedBoard: Board) {
+    try {
+      const names = await findSolvedByHandEvents(changedBoard);
+      names.forEach(countEveryUse);
+    } catch {
+      // This is only for counting, so the player does not need to know that it went wrong.
+    }
+  }
+
+  function showAfterTyping(
+    changedBoard: Board,
+    place: string,
+    area: PuzzleArea,
+  ) {
+    changeByHand(changedBoard, `typing in ${place}`, area);
+  }
+
+  function showAfterDeleting(
+    changedBoard: Board,
+    place: string,
+    area: PuzzleArea,
+  ) {
+    changeByHand(changedBoard, `deleting from ${place}`, area);
   }
 
   function changeSign(cellIndex: number, operation: Operation | null) {
     const changedBoard = changeCell(board, cellIndex, (cell) =>
       changeOperation(cell, operation),
     );
-    changeBoard(changedBoard, null);
+    changeByHand(changedBoard, null, "grid");
   }
 
   /** Opens a step, or closes it if it is already open. The finished solution has nothing to open. */
@@ -601,6 +659,9 @@ export function PuzzlePage({
     }
     const { stages, stageIndex } = solutionView;
     const canOpen = stepIndex < stages.length && stepIndex !== stageIndex;
+    if (canOpen) {
+      countUse("solution/step");
+    }
     setSolutionView({
       ...solutionView,
       stageIndex: canOpen ? stepIndex : null,
@@ -633,6 +694,7 @@ export function PuzzlePage({
       highlightTappedCell(cellIndex);
     }
     if (!isReadOnly) {
+      countUse("partial solution");
       changeBoard(
         state === "paired"
           ? unpairCell(board, cellIndex)
@@ -660,7 +722,10 @@ export function PuzzlePage({
   const difficultyMenu = isForRandomPuzzles && (
     <DifficultyMenu
       difficultyName={board.difficultyName ?? firstDifficulty.name}
-      onChoose={generate}
+      onChoose={(difficulty) => {
+        countUse(`controls/difficulty/${difficulty.name}`);
+        generate(difficulty);
+      }}
     />
   );
   // A hint or a solution takes the place of the buttons until it is closed.
@@ -675,16 +740,22 @@ export function PuzzlePage({
       canPartlySolve={!showsPairChoices}
       canSolveCell={canSolveCell}
       isFinished={isPuzzleStored && isFinished(board)}
-      onCheck={check}
-      onUndo={undo}
-      onGetHint={getHint}
-      onSolve={solve}
-      onPartialSolve={partlySolve}
-      onSolveCell={() => solveCell(selectedPlace!)}
+      onCheck={counted("controls/check", check)}
+      onUndo={counted("controls/undo", undo)}
+      onGetHint={counted("controls/hint", getHint)}
+      onSolve={counted("controls/solve puzzle", solve)}
+      onPartialSolve={counted("controls/partial solve", partlySolve)}
+      onSolveCell={counted("controls/solve cell", () =>
+        solveCell(selectedPlace!),
+      )}
       canClearToPuzzle={isPuzzleStored}
       canClearEverything={!isForRandomPuzzles}
-      onClearToPuzzle={() => clearTo(clearEntries(board))}
-      onClearEverything={() => clearTo(createEmptyBoard())}
+      onClearToPuzzle={counted("controls/clear to base puzzle", () =>
+        clearTo(clearEntries(board)),
+      )}
+      onClearEverything={counted("controls/clear everything", () =>
+        clearTo(createEmptyBoard()),
+      )}
     />
   );
 
@@ -711,6 +782,7 @@ export function PuzzlePage({
                   deleteFromCell(cell, field, value),
                 ),
                 `${field} ${cellIndex}`,
+                "grid",
               )
             }
             onChangeOperation={changeSign}
@@ -751,7 +823,13 @@ export function PuzzlePage({
               <span class="spinner" />
               {workingMessage}
               {isGenerating && (
-                <CloseButton label="Cancel" onClick={cancelGenerating} />
+                <CloseButton
+                  label="Cancel"
+                  onClick={counted(
+                    "controls/cancel puzzle search",
+                    cancelGenerating,
+                  )}
+                />
               )}
             </p>
           )}
@@ -759,7 +837,7 @@ export function PuzzlePage({
             <StorePuzzlePanel
               problem={message}
               checkResult={checkResult}
-              onStore={storePuzzle}
+              onStore={counted("controls/store puzzle", storePuzzle)}
             />
           )}
           {(isPuzzleStored || isForRandomPuzzles) && message !== null && (
@@ -778,6 +856,9 @@ export function PuzzlePage({
               highlightedPartIndex={hintView.highlightedPartIndex}
               onClose={() => setHintView(null)}
               onPressPart={(highlightedPartIndex) => {
+                if (highlightedPartIndex !== hintView.highlightedPartIndex) {
+                  countUse("hints/step");
+                }
                 setHintView({ ...hintView, highlightedPartIndex });
                 setTappedPlace(null);
               }}
@@ -792,12 +873,17 @@ export function PuzzlePage({
               solutionCount={solutionView.solutions.length}
               solutionIndex={solutionView.solutionIndex}
               onPressStep={pressStep}
-              onOpenTechnique={setOpenTechnique}
-              onSelectSolution={(solutionIndex) =>
+              onOpenTechnique={(name) => {
+                countUse(`solution/technique/${shortenTechniqueName(name)}`);
+                setOpenTechnique(name);
+              }}
+              onSelectSolution={(solutionIndex) => {
+                const isNext = solutionIndex > solutionView.solutionIndex;
+                countUse(isNext ? "solution/next" : "solution/previous");
                 runTaskBesidePanels(() =>
                   showSolution(board, solutionView.solutions, solutionIndex),
-                )
-              }
+                );
+              }}
             />
           )}
         </div>

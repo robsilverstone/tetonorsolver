@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { HowToPlayModal } from "./components/HowToPlayModal.tsx";
 import { Icon } from "./components/Icon.tsx";
 import { PuzzlePage } from "./PuzzlePage.tsx";
+import { countEveryUse } from "./usage/usageEvents.ts";
 
 const modes = ["New puzzle", "Solver"] as const;
 
@@ -12,6 +13,18 @@ export function App() {
   /** What is being worked out in the background, or null if nothing is. Both modes share one background worker. */
   const [workingMessage, setWorkingMessage] = useState<string | null>(null);
   const [showsHowToPlay, setShowsHowToPlay] = useState(false);
+
+  function chooseMode(mode: Mode) {
+    if (mode !== currentMode) {
+      countEveryUse(`header/${mode}`);
+      setCurrentMode(mode);
+    }
+  }
+
+  function openHowToPlay() {
+    countEveryUse("header/icon: help");
+    setShowsHowToPlay(true);
+  }
 
   // Both puzzles stay on the page, so that changing modes never loses anything.
   return (
@@ -26,7 +39,7 @@ export function App() {
               class="mode"
               aria-current={mode === currentMode}
               disabled={workingMessage !== null && mode !== currentMode}
-              onClick={() => setCurrentMode(mode)}
+              onClick={() => chooseMode(mode)}
             >
               {mode}
             </button>
@@ -37,7 +50,7 @@ export function App() {
           class="help-button"
           aria-label="How to play"
           title="How to play"
-          onClick={() => setShowsHowToPlay(true)}
+          onClick={openHowToPlay}
         >
           <Icon name="help" />
         </button>

@@ -70,6 +70,13 @@ export function HowToPlayModal({ onClose }: { onClose: () => void }) {
       </p>
       <GridPicture calculations={exampleCalculations} />
       <LinePicture line={exampleLine} />
+
+      <h3>Privacy</h3>
+      <p>
+        This site uses GoatCounter to count visits and which features are used,
+        to help improve it. It does not use cookies or store anything that
+        identifies you.
+      </p>
     </Modal>
   );
 }
