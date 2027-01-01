@@ -6,8 +6,12 @@ import type { Puzzle } from "../puzzle/puzzle.ts";
 import {
   buildPuzzle,
   HIGHEST_LINE_NUMBER,
+  LOWEST_BIG_NUMBER,
   LOWEST_GRID_NUMBER,
+  LOWEST_NUMBER_WITH_GAP_LIMIT,
   SHARE_THAT_CAN_REPEAT,
+  SHARE_WITH_ONE_BIG_NUMBER,
+  SMALLEST_BIG_NUMBER_GAP,
 } from "../puzzle/puzzleBuilder.ts";
 import { MOST_STAGES_AT_ONCE } from "../logic/solvingStage.ts";
 import { eliminatingTechniques } from "../logic/techniques/allTechniques.ts";
@@ -52,6 +56,10 @@ function createRulesFingerprint(difficulty: Difficulty): string {
     highestLineNumber: HIGHEST_LINE_NUMBER,
     lowestGridNumber: LOWEST_GRID_NUMBER,
     shareThatCanRepeat: SHARE_THAT_CAN_REPEAT,
+    shareWithOneBigNumber: SHARE_WITH_ONE_BIG_NUMBER,
+    smallestBigNumberGap: SMALLEST_BIG_NUMBER_GAP,
+    lowestBigNumber: LOWEST_BIG_NUMBER,
+    lowestNumberWithGapLimit: LOWEST_NUMBER_WITH_GAP_LIMIT,
     mostStagesAtOnce: MOST_STAGES_AT_ONCE,
     puzzleCount: PUZZLES_PER_DIFFICULTY,
   };

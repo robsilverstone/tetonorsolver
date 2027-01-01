@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasExactlyOneSolution } from "../../src/puzzle/bruteForceSolver.ts";
 import { difficulties } from "../../src/puzzle/difficulty.ts";
-import type { Difficulty } from "../../src/puzzle/difficulty.ts";
+import type { Difficulty, SizeTarget } from "../../src/puzzle/difficulty.ts";
 import {
   assertValidPuzzle,
   findGivenNumbers,
@@ -10,6 +10,7 @@ import {
 } from "../../src/puzzle/puzzle.ts";
 import type { Puzzle } from "../../src/puzzle/puzzle.ts";
 import { buildPuzzle } from "../../src/puzzle/puzzleBuilder.ts";
+import type { RandomSource } from "../../src/puzzle/puzzleBuilder.ts";
 import {
   countStagesAtOnce,
   countTechniques,
@@ -27,6 +28,8 @@ const [easy] = difficulties;
 type DifficultyPromise = {
   highestGridNumber: number;
   highestAverage: number;
+  /** How many times larger than the next number down a number of 100 or more can be. */
+  largestGap: number;
   mostZeros: number;
   mostZerosAtStart: number;
   /** How many different techniques there must be, leaving out level 0. */
@@ -47,6 +50,7 @@ const promises: Record<string, DifficultyPromise> = {
   Easy: {
     highestGridNumber: 130,
     highestAverage: 28,
+    largestGap: Infinity,
     mostZeros: 5,
     mostZerosAtStart: 8,
     fewestTechniques: 2,
@@ -63,6 +67,7 @@ const promises: Record<string, DifficultyPromise> = {
   Medium: {
     highestGridNumber: 250,
     highestAverage: Infinity,
+    largestGap: 1.8,
     mostZeros: 4,
     mostZerosAtStart: 2,
     fewestTechniques: 4,
@@ -79,6 +84,7 @@ const promises: Record<string, DifficultyPromise> = {
   Difficult: {
     highestGridNumber: 500,
     highestAverage: Infinity,
+    largestGap: 1.8,
     mostZeros: 3,
     mostZerosAtStart: 2,
     fewestTechniques: 4,
@@ -95,6 +101,7 @@ const promises: Record<string, DifficultyPromise> = {
   Taxing: {
     highestGridNumber: 500,
     highestAverage: Infinity,
+    largestGap: 1.8,
     mostZeros: 3,
     mostZerosAtStart: 2,
     fewestTechniques: 4,
@@ -111,6 +118,7 @@ const promises: Record<string, DifficultyPromise> = {
   "Mind-bending": {
     highestGridNumber: 500,
     highestAverage: Infinity,
+    largestGap: 1.8,
     mostZeros: 3,
     mostZerosAtStart: 2,
     fewestTechniques: 4,
@@ -140,6 +148,11 @@ function assertKeepsPromise(
   assert.ok(Math.max(...grid) <= promise.highestGridNumber);
   const total = grid.reduce((sum, number) => sum + number, 0);
   assert.ok(total / grid.length <= promise.highestAverage);
+  const largestFirst = [...grid].sort((first, second) => second - first);
+  for (const [index, next] of largestFirst.slice(1).entries()) {
+    const number = largestFirst[index];
+    assert.ok(number < 100 || number <= next * promise.largestGap);
+  }
   const givenNumberCount = findGivenNumbers(line).length;
   assert.ok(promise.givenNumberCounts.includes(givenNumberCount));
 
@@ -254,15 +267,19 @@ test("about half of puzzles repeat a grid number", () => {
 
 test("avoids fewer puzzles if it cannot avoid them all", () => {
   const medium = difficulties[1];
-  const [highAverage] = medium.sizeTargets;
+  const upTo250 = medium.sizeTargets[1];
   const latestGrid = [30, 32, 36, 40];
-  // Without any of these, no puzzle could have an average as high as this one needs.
+  // Without any of these, no puzzle could have a number as large as this one needs.
   const everyLargeNumber = Array.from(
     { length: 206 },
     (_, index) => index + 45,
   );
   const { grid } = buildPuzzle({
-    difficulty: { ...medium, sizeTargets: [highAverage] },
+    difficulty: {
+      ...medium,
+      sizeTargets: [upTo250],
+      bigNumberSizeTargets: [],
+    },
     blankCount: 12,
     recentGrids: [latestGrid, everyLargeNumber],
     random: createSeededRandom(1),
@@ -271,39 +288,102 @@ test("avoids fewer puzzles if it cannot avoid them all", () => {
   assert.ok(!grid.some((number) => latestGrid.includes(number)));
 });
 
-/** The high average that some puzzles have, written out separately from the builder's own definitions. */
-const highAverages: Record<string, number> = {
-  Medium: 45,
-  Difficult: 60,
-  Taxing: 60,
-  "Mind-bending": 60,
+/** The lowest and highest that the largest number can be, written out separately from the builder's own definitions. */
+const sizeRanges: Record<string, { usual: number[][]; besideBig: number[][] }> =
+  {
+    Easy: { usual: [[0, 130]], besideBig: [] },
+    Medium: {
+      usual: [
+        [0, 150],
+        [151, 250],
+      ],
+      besideBig: [[0, 150]],
+    },
+  };
+const hardSizeRanges = {
+  usual: [
+    [0, 150],
+    [151, 250],
+    [251, 350],
+    [351, 450],
+  ],
+  besideBig: [
+    [0, 150],
+    [151, 250],
+    [251, 350],
+  ],
 };
 
-test("Easy has no size target", () => {
-  assert.deepEqual(easy.sizeTargets, [{ lowestAverageGridNumber: 0 }]);
-});
-
-test("harder puzzles aim for a high average or have no target", () => {
-  for (const difficulty of difficulties.slice(1)) {
-    assert.deepEqual(difficulty.sizeTargets, [
-      { lowestAverageGridNumber: highAverages[difficulty.name] },
-      { lowestAverageGridNumber: 0 },
-    ]);
+test("each difficulty has the right sizes of puzzle", () => {
+  for (const difficulty of difficulties) {
+    const { usual, besideBig } = sizeRanges[difficulty.name] ?? hardSizeRanges;
+    const listRanges = (targets: SizeTarget[]) =>
+      targets.map(({ lowest, highest }) => [lowest, highest]);
+    assert.deepEqual(listRanges(difficulty.sizeTargets), usual);
+    assert.deepEqual(listRanges(difficulty.bigNumberSizeTargets), besideBig);
   }
 });
+
+/** Only the sizes matter here, so this leaves out the rules about steps, which take much longer to meet. */
+function buildGridOfAnySteps(
+  difficulty: Difficulty,
+  random: RandomSource,
+): number[] {
+  const { grid } = buildPuzzle({
+    difficulty: {
+      ...difficulty,
+      highestLevel: 8,
+      requiredLevels: [],
+      hardSteps: { level: 8, most: 8 },
+      fewestTechniques: 0,
+      mostZeros: 8,
+      mostZerosAtStart: 8,
+      allowsIsolatedPairs: true,
+    },
+    blankCount: 8,
+    random,
+  });
+  return grid.sort((first, second) => second - first);
+}
 
 test("a puzzle meets the size target that it is given", () => {
-  const medium = difficulties[1];
-  const [highAverage] = medium.sizeTargets;
-  for (const seed of [1, 2, 3, 4, 5]) {
-    const { grid } = buildPuzzle({
-      difficulty: { ...medium, sizeTargets: [highAverage] },
-      blankCount: 12,
-      random: createSeededRandom(seed),
-    });
-    const total = grid.reduce((sum, number) => sum + number, 0);
-    assert.ok(total / grid.length >= 45);
+  const difficult = difficulties[2];
+  const random = createSeededRandom(1);
+  for (const sizeTarget of difficult.sizeTargets) {
+    for (let count = 0; count < 5; count++) {
+      const [largest] = buildGridOfAnySteps(
+        { ...difficult, sizeTargets: [sizeTarget], bigNumberSizeTargets: [] },
+        random,
+      );
+      assert.ok(sizeTarget.lowest <= largest);
+      assert.ok(largest <= sizeTarget.highest);
+    }
   }
+});
+
+test("about a third of puzzles have one big number above the target", () => {
+  const difficult = difficulties[2];
+  const [upTo150] = difficult.sizeTargets;
+  const random = createSeededRandom(1);
+  const grids = Array.from({ length: 90 }, () =>
+    buildGridOfAnySteps(
+      {
+        ...difficult,
+        sizeTargets: [upTo150],
+        bigNumberSizeTargets: [upTo150],
+      },
+      random,
+    ),
+  );
+  const gridsWithBigNumber = grids.filter(([largest]) => largest > 150);
+  for (const [largest, secondLargest] of gridsWithBigNumber) {
+    assert.ok(largest >= 175);
+    assert.ok(secondLargest <= 150);
+    assert.ok(largest >= secondLargest * 1.4);
+    assert.ok(largest <= secondLargest * 1.8);
+  }
+  const count = gridsWithBigNumber.length;
+  assert.ok(18 <= count && count <= 42, String(count));
 });
 
 test("rejects a number of blanks that makes no sense", () => {

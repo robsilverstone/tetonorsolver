@@ -36,6 +36,8 @@ type PairRules = {
   allowedPairs: NumberPair[];
   canRepeatGridNumbers: boolean;
   sizeTarget: SizeTarget;
+  hasOneBigNumber: boolean;
+  largestGap: number;
   highestAverageGridNumber: number;
 };
 
@@ -56,6 +58,17 @@ export const HIGHEST_LINE_NUMBER = Math.ceil(
 
 /** Half of all puzzles have 16 different grid numbers. The rest are left to chance, and nearly all of them repeat one. */
 export const SHARE_THAT_CAN_REPEAT = 1 / 2;
+
+/** The share of puzzles where one number is clearly larger than the rest, in the difficulties that have them. */
+export const SHARE_WITH_ONE_BIG_NUMBER = 1 / 3;
+
+/** The big number is at least this many times larger than the next one down. */
+export const SMALLEST_BIG_NUMBER_GAP = 1.4;
+
+export const LOWEST_BIG_NUMBER = 175;
+
+/** Gaps between smaller numbers are not noticeable. */
+export const LOWEST_NUMBER_WITH_GAP_LIMIT = 100;
 
 /** Mind-bending takes about 10 on average, so this is only reached if the puzzle asked for is nearly impossible. */
 const MAXIMUM_ATTEMPTS = 100;
@@ -83,18 +96,32 @@ export function buildPuzzle({
     );
   }
   // Choosing again for each attempt would favour the kinds of puzzle that are easier to build.
-  const sizeTarget = chooseRandom(difficulty.sizeTargets, random);
+  const hasOneBigNumber =
+    difficulty.bigNumberSizeTargets.length > 0 &&
+    random() < SHARE_WITH_ONE_BIG_NUMBER;
+  const sizeTarget = chooseRandom(
+    hasOneBigNumber ? difficulty.bigNumberSizeTargets : difficulty.sizeTargets,
+    random,
+  );
+  const highestGridNumber = hasOneBigNumber
+    ? Math.min(
+        sizeTarget.highest * difficulty.largestGap,
+        difficulty.highestGridNumber,
+      )
+    : sizeTarget.highest;
   const canRepeatGridNumbers = random() < SHARE_THAT_CAN_REPEAT;
   const gridsToAvoid = recentGrids.slice(0, difficulty.recentPuzzlesToAvoid);
   // If nothing can be found, this avoids one puzzle fewer each time, starting with the oldest.
   for (let count = gridsToAvoid.length; count >= 0; count--) {
     const pairRules: PairRules = {
       allowedPairs: listAllowedPairs(
-        difficulty.highestGridNumber,
+        highestGridNumber,
         gridsToAvoid.slice(0, count).flat(),
       ),
       canRepeatGridNumbers,
       sizeTarget,
+      hasOneBigNumber,
+      largestGap: difficulty.largestGap,
       highestAverageGridNumber: difficulty.highestAverageGridNumber,
     };
     const puzzle = tryToBuild(pairRules, blankCount, difficulty, random);
@@ -265,14 +292,48 @@ function areRepeatsAllowed(
 
 function areSizesRight(
   pairs: NumberPair[],
-  { sizeTarget, highestAverageGridNumber }: PairRules,
+  {
+    sizeTarget,
+    hasOneBigNumber,
+    largestGap,
+    highestAverageGridNumber,
+  }: PairRules,
 ): boolean {
-  const total = listGridNumbers(pairs).reduce((sum, number) => sum + number, 0);
-  const average = total / CELL_COUNT;
-  return (
-    sizeTarget.lowestAverageGridNumber <= average &&
-    average <= highestAverageGridNumber
+  const largestFirst = listGridNumbers(pairs).sort(
+    (first, second) => second - first,
   );
+  const [largest, secondLargest] = largestFirst;
+  if (hasOneBigNumber && !isBigNumber(largest, secondLargest)) {
+    return false;
+  }
+  const targetNumber = hasOneBigNumber ? secondLargest : largest;
+  const total = largestFirst.reduce((sum, number) => sum + number, 0);
+  return (
+    sizeTarget.lowest <= targetNumber &&
+    targetNumber <= sizeTarget.highest &&
+    total / CELL_COUNT <= highestAverageGridNumber &&
+    areGapsSmallEnough(largestFirst, largestGap)
+  );
+}
+
+function isBigNumber(largest: number, secondLargest: number): boolean {
+  return (
+    largest >= LOWEST_BIG_NUMBER &&
+    largest >= secondLargest * SMALLEST_BIG_NUMBER_GAP
+  );
+}
+
+function areGapsSmallEnough(
+  largestFirst: number[],
+  largestGap: number,
+): boolean {
+  return largestFirst
+    .slice(0, -1)
+    .every(
+      (number, index) =>
+        number < LOWEST_NUMBER_WITH_GAP_LIMIT ||
+        number <= largestFirst[index + 1] * largestGap,
+    );
 }
 
 function listGridNumbers(pairs: NumberPair[]): number[] {

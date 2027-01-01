@@ -1,3 +1,4 @@
+import { useState } from "preact/hooks";
 import type { Puzzle } from "../../puzzle/puzzle.ts";
 import { explanationPuzzles, techniquePuzzles } from "./devPuzzles.ts";
 import type { DevPuzzle } from "./devPuzzles.ts";
@@ -22,6 +23,22 @@ const toolbarStyle = {
   padding: "0.5rem 0.75rem",
   background: "var(--main)",
 };
+/** The button sits at the right of the header, or just below it on a phone, where the header is full. */
+const toggleStyles = `
+  .dev-toggle {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    min-height: 0;
+    height: 2rem;
+    font-size: 0.8rem;
+  }
+  @media (max-width: 27rem) {
+    .dev-toggle {
+      top: 3.75rem;
+    }
+  }
+`;
 const rowStyle = { display: "flex", flexWrap: "wrap", gap: "0.25rem" };
 const buttonStyle = {
   flex: "none",
@@ -32,6 +49,24 @@ const buttonStyle = {
 
 /** Loads a puzzle for each thing worth reviewing. This is only part of the site while developing it. */
 export function DevToolbar({ onChoose }: DevToolbarProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <style>{toggleStyles}</style>
+      <button
+        type="button"
+        class="dev-toggle"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        Dev {isOpen ? "▴" : "▾"}
+      </button>
+      {isOpen && <PuzzleList onChoose={onChoose} />}
+    </>
+  );
+}
+
+function PuzzleList({ onChoose }: DevToolbarProps) {
   const levels = [...new Set(techniquePuzzles.map(({ level }) => level))];
   return (
     <div style={toolbarStyle}>

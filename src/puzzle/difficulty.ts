@@ -1,6 +1,7 @@
-/** How large the numbers in the grid have to be. */
+/** What the largest number in the grid has to be between. In a puzzle with one big number, this is for the next largest. */
 export type SizeTarget = {
-  lowestAverageGridNumber: number;
+  lowest: number;
+  highest: number;
 };
 
 /** What a puzzle of one difficulty has to be like. Each step of solving it has a level from 0 to 8. */
@@ -12,8 +13,12 @@ export type Difficulty = {
   recentPuzzlesToAvoid: number;
   /** How many numbers the line can start with. Each puzzle has one of these, chosen at random. */
   givenNumberCounts: number[];
-  /** Each puzzle aims for one of these, chosen at random. */
+  /** Each puzzle without one big number has one of these, chosen at random. */
   sizeTargets: SizeTarget[];
+  /** Each puzzle with one big number has one of these, chosen at random. Empty if the difficulty has no such puzzles. */
+  bigNumberSizeTargets: SizeTarget[];
+  /** How many times larger than the next number down a large grid number can be. */
+  largestGap: number;
   highestLevel: number;
   /** The hardest steps must be at least this hard, starting with the hardest of all. */
   requiredLevels: number[];
@@ -31,17 +36,19 @@ export type Difficulty = {
 /** Even a puzzle with no limit of its own keeps to numbers that are comfortable to work with. */
 export const HIGHEST_GRID_NUMBER = 500;
 
-const noSizeTarget: SizeTarget = { lowestAverageGridNumber: 0 };
+/** Each lowest number starts where the last target ends, so that the targets lead to different puzzles. */
+const upTo150: SizeTarget = { lowest: 0, highest: 150 };
+const upTo250: SizeTarget = { lowest: 151, highest: 250 };
+const upTo350: SizeTarget = { lowest: 251, highest: 350 };
+const upTo450: SizeTarget = { lowest: 351, highest: 450 };
 
-/** Larger numbers make the arithmetic as interesting as the logic. */
-const mediumSizeTargets: SizeTarget[] = [
-  { lowestAverageGridNumber: 45 },
-  noSizeTarget,
-];
-const hardSizeTargets: SizeTarget[] = [
-  { lowestAverageGridNumber: 60 },
-  noSizeTarget,
-];
+const hardSizeTargets = [upTo150, upTo250, upTo350, upTo450];
+
+/** With 450, the big number would nearly always have to be over 500. */
+const hardBigNumberSizeTargets = [upTo150, upTo250, upTo350];
+
+/** Larger gaps than this look lopsided. */
+const LARGEST_BALANCED_GAP = 1.8;
 
 /** Every difficulty that a player can choose, from the easiest to the hardest. */
 export const difficulties: Difficulty[] = [
@@ -52,7 +59,9 @@ export const difficulties: Difficulty[] = [
     // Its grid numbers are so small that the builder often has to give up on avoiding even one.
     recentPuzzlesToAvoid: 1,
     givenNumberCounts: [6, 7, 8],
-    sizeTargets: [noSizeTarget],
+    sizeTargets: [{ lowest: 0, highest: 130 }],
+    bigNumberSizeTargets: [],
+    largestGap: Infinity,
     highestLevel: 2,
     requiredLevels: [],
     hardSteps: { level: 2, most: 2 },
@@ -68,7 +77,10 @@ export const difficulties: Difficulty[] = [
     highestAverageGridNumber: Infinity,
     recentPuzzlesToAvoid: 2,
     givenNumberCounts: [5, 6],
-    sizeTargets: mediumSizeTargets,
+    sizeTargets: [upTo150, upTo250],
+    // With 250, the big number would have to be over Medium's limit.
+    bigNumberSizeTargets: [upTo150],
+    largestGap: LARGEST_BALANCED_GAP,
     highestLevel: 3,
     requiredLevels: [3, 2],
     hardSteps: { level: 3, most: 1 },
@@ -85,6 +97,8 @@ export const difficulties: Difficulty[] = [
     recentPuzzlesToAvoid: 2,
     givenNumberCounts: [3, 4, 5],
     sizeTargets: hardSizeTargets,
+    bigNumberSizeTargets: hardBigNumberSizeTargets,
+    largestGap: LARGEST_BALANCED_GAP,
     highestLevel: 4,
     requiredLevels: [4, 3],
     hardSteps: { level: 4, most: 1 },
@@ -101,6 +115,8 @@ export const difficulties: Difficulty[] = [
     recentPuzzlesToAvoid: 2,
     givenNumberCounts: [3, 4, 5],
     sizeTargets: hardSizeTargets,
+    bigNumberSizeTargets: hardBigNumberSizeTargets,
+    largestGap: LARGEST_BALANCED_GAP,
     highestLevel: 6,
     requiredLevels: [5, 3],
     hardSteps: { level: 5, most: 1 },
@@ -117,6 +133,8 @@ export const difficulties: Difficulty[] = [
     recentPuzzlesToAvoid: 2,
     givenNumberCounts: [3, 4, 5],
     sizeTargets: hardSizeTargets,
+    bigNumberSizeTargets: hardBigNumberSizeTargets,
+    largestGap: LARGEST_BALANCED_GAP,
     highestLevel: 8,
     requiredLevels: [6, 4, 4],
     hardSteps: { level: 6, most: Infinity },

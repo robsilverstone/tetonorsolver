@@ -320,17 +320,18 @@ input.selected,
   background: var(--cell);
 }
 
-/* Sized so that two digits nearly fill a small cell on a phone, without touching its borders. */
+/* Sized so that two digits nearly fill a small cell on a phone, without touching its borders. The borders never shrink, so the
+   digits have to shrink faster than the screen does. */
 .calculation input,
 .line-number {
-  font-size: clamp(1rem, 6.4vw, 1.75rem);
+  font-size: clamp(1rem, 8vw - 0.65rem, 1.75rem);
   letter-spacing: -0.04em;
 }
 
 /* Three digits are rare, so they are shown smaller instead of limiting the size of everything else. */
 .calculation input.most-digits,
 .line-number.most-digits {
-  font-size: clamp(1rem, 4.7vw, 1.25rem);
+  font-size: clamp(1rem, 5.5vw - 0.325rem, 1.25rem);
   letter-spacing: -0.1em;
 }
 
@@ -703,7 +704,16 @@ input.selected,
   animation: appear 0s 0.4s both;
 }
 
+.cancel-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  margin-left: auto;
+}
+
 .spinner {
+  flex: none;
   width: 1.5rem;
   height: 1.5rem;
   border: 3px solid var(--main);

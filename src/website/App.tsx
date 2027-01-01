@@ -1,12 +1,12 @@
 import { useState } from "preact/hooks";
 import { PuzzlePage } from "./PuzzlePage.tsx";
 
-const modes = ["Solver", "Random puzzle"] as const;
+const modes = ["New puzzle", "Solver"] as const;
 
 type Mode = (typeof modes)[number];
 
 export function App() {
-  const [currentMode, setCurrentMode] = useState<Mode>("Solver");
+  const [currentMode, setCurrentMode] = useState<Mode>("New puzzle");
   /** What is being worked out in the background, or null if nothing is. Both modes share one background worker. */
   const [workingMessage, setWorkingMessage] = useState<string | null>(null);
 
@@ -33,7 +33,7 @@ export function App() {
       {modes.map((mode) => (
         <PuzzlePage
           key={mode}
-          isForRandomPuzzles={mode === "Random puzzle"}
+          isForRandomPuzzles={mode === "New puzzle"}
           isHidden={mode !== currentMode}
           workingMessage={workingMessage}
           onWorkingMessageChange={setWorkingMessage}

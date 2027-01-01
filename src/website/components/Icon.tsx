@@ -48,6 +48,7 @@ const icons = {
     </>
   ),
   open: <path d="m6 9 6 6 6-6" />,
+  cancel: <path d="M18 6 6 18M6 6l12 12" />,
 };
 
 type IconProps = { name: keyof typeof icons };

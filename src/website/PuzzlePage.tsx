@@ -47,6 +47,7 @@ import {
 } from "./board/undoHistory.ts";
 import type { UndoHistory } from "./board/undoHistory.ts";
 import { Grid } from "./components/Grid.tsx";
+import { Icon } from "./components/Icon.tsx";
 import { HintPanel } from "./components/HintPanel.tsx";
 import { Line } from "./components/Line.tsx";
 import type { HalfTypedNumber } from "./components/Line.tsx";
@@ -64,7 +65,10 @@ import {
 } from "./solving/highlights.ts";
 import type { Highlights } from "./solving/highlights.ts";
 import type { Hint } from "./solving/hintWriter.ts";
-import { runInBackground } from "./solving/puzzleWorkerClient.ts";
+import {
+  cancelBackgroundTask,
+  runInBackground,
+} from "./solving/puzzleWorkerClient.ts";
 import { readRecentGrids, rememberGrid } from "./solving/recentGrids.ts";
 import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
 import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
@@ -136,6 +140,7 @@ export function PuzzlePage({
   /** The place whose pair is highlighted, until something else needs highlighting. */
   const [tappedPlace, setTappedPlace] = useState<TappedPlace | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [undoHistory, setUndoHistory] =
     useState<UndoHistory<OpenViews>>(emptyHistory);
   /** The technique that is being explained, or null if none is. */
@@ -230,11 +235,17 @@ export function PuzzlePage({
 
   async function runTaskBesidePanels(
     task: () => Promise<void>,
+    description?: string,
+  ) {
+    if (!isWorking) {
+      await startTask(task, description);
+    }
+  }
+
+  async function startTask(
+    task: () => Promise<void>,
     description = "Working…",
   ) {
-    if (isWorking) {
-      return;
-    }
     onWorkingMessageChange(description);
     try {
       await task();
@@ -301,7 +312,13 @@ export function PuzzlePage({
   }
 
   function generate(difficulty: Difficulty) {
-    return runTask(async () => {
+    // The player can change their mind while a puzzle is being found.
+    if (isWorking) {
+      cancelBackgroundTask();
+    }
+    closePanels();
+    setIsGenerating(true);
+    return startTask(async () => {
       const puzzle = await runInBackground(
         "generate",
         difficulty,
@@ -312,7 +329,16 @@ export function PuzzlePage({
         ...createBoardFromPuzzle(puzzle),
         difficultyName: difficulty.name,
       });
-    }, `Finding a puzzle: ${difficulty.name}…`);
+    }, `Finding a puzzle: ${difficulty.name}…`).finally(() =>
+      setIsGenerating(false),
+    );
+  }
+
+  /** Leaves the current puzzle as it was. */
+  function cancelGenerating() {
+    cancelBackgroundTask();
+    setIsGenerating(false);
+    onWorkingMessageChange(null);
   }
 
   function getHint() {
@@ -635,6 +661,17 @@ export function PuzzlePage({
           <p class="panel working">
             <span class="spinner" />
             {workingMessage}
+            {isGenerating && (
+              <button
+                type="button"
+                class="cancel-button"
+                aria-label="Cancel"
+                title="Cancel"
+                onClick={cancelGenerating}
+              >
+                <Icon name="cancel" />
+              </button>
+            )}
           </p>
         )}
         {!isPuzzleStored && !isWorking && !isForRandomPuzzles && (
