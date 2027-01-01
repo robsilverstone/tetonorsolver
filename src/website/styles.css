@@ -1,3 +1,11 @@
+/* This has only the characters that the site needs, and the accents for Spanish, which keeps it small. The build puts it inside
+   the page. Its licence is in public/fontLicence.txt. */
+@font-face {
+  font-family: Gelasio;
+  font-weight: 400 700;
+  src: url("./gelasio.woff2?inline") format("woff2");
+}
+
 :root {
   /* The yellow is opposite the blue on the colour wheel, and the greys have a little of the blue in them. */
   --main: #2456d3;
@@ -12,7 +20,7 @@
   --rejected-ink: #b0173f;
   /* On a phone, the steps get whatever space the puzzle leaves. */
   --steps-height: max(26vh, 100vh - 28rem);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Gelasio, Georgia, "Times New Roman", serif;
   color: var(--ink);
   background: var(--paper);
   -webkit-text-size-adjust: 100%;
