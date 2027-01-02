@@ -72,7 +72,10 @@ function findBlanks(line: LineEntry[]): Blank[] {
 }
 
 /** Each number already in the line accounts for one copy of that number. The rest are listed in ascending order. */
-function findMissingNumbers(line: LineEntry[], numbers: number[]): number[] {
+export function findMissingNumbers(
+  line: LineEntry[],
+  numbers: number[],
+): number[] {
   const unusedEntries = [...line];
   const missingNumbers = numbers.filter((number) => {
     const lineIndex = unusedEntries.indexOf(number);

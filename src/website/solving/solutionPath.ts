@@ -1,12 +1,18 @@
 import { findGridNumberWithFewestOptions } from "../../logic/deductiveSolver.ts";
 import { describeBlanks } from "../../logic/lineNeeds.ts";
 import {
+  findGivenNumbers,
   haveSameNumbers,
   includesPair,
   countPairs,
+  listPairNumbers,
   usesGridNumber,
 } from "../../puzzle/puzzle.ts";
-import type { NumberPair, PairPlacement } from "../../puzzle/puzzle.ts";
+import type {
+  LineEntry,
+  NumberPair,
+  PairPlacement,
+} from "../../puzzle/puzzle.ts";
 import {
   countUnsolvedCopies,
   eliminateCandidates,
@@ -38,6 +44,7 @@ import {
 } from "../../logic/techniques/technique.ts";
 import type { Subject } from "../../logic/techniques/technique.ts";
 import type { Operation } from "../board/board.ts";
+import { fillCertainBlanks } from "../board/lineDeduction.ts";
 import { findPartnerOperation } from "../board/pairChoices.ts";
 import type { ChoiceState } from "../board/pairChoices.ts";
 
@@ -50,6 +57,8 @@ export type SolutionStage = {
   /** Everything in place, and everything ruled out, once this stage is done. */
   placedSoFar: PairPlacement[];
   ruledOutSoFar: NumberPair[];
+  /** The line once this stage is done, with only the numbers whose places are certain. */
+  line: LineEntry[];
 };
 
 export type Explanation = {
@@ -62,6 +71,8 @@ export type Explanation = {
   /** Everything that the grid number, or the part of the line, could be paired with. */
   options: ExplainedOption[];
   answers: ExplanationAnswer[];
+  /** What to say about adding numbers to the line. This is empty if the pair's numbers go straight in. */
+  lineNotes: string[];
 };
 
 /** One of the possible pairs, to show in the same way as the table does. */
@@ -126,16 +137,19 @@ export function explainSolution(
   const stages: SolutionStage[] = [];
   let ruledOutEarlier: RuledOutPair[] = [];
   let state = startingState;
+  let line = startingState.line;
   while (state.placed.length < countPairs(state.puzzle)) {
     const decision =
       findCertainPair(state, showcasedTechnique) ??
       choosePair(state, solution, allSolutions);
     const explanation = explainDecision(state, decision, ruledOutEarlier);
+    const numbersPlacedEarlier = listPairNumbers(state.placed);
     const pairsRuledOutNow = decision.ruledOut.map(({ pair }) => pair);
     state = placePairAndUpdateLine(
       eliminateCandidates(state, pairsRuledOutNow),
       decision.placed,
     );
+    const nextLine = fillCertainBlanks(line, listPairNumbers(state.placed));
     // Later stages point back to this one instead of explaining it all again.
     const reasonFromNowOn = [`Already ruled out in step ${stages.length + 1}.`];
     ruledOutEarlier = [
@@ -148,14 +162,94 @@ export function explainSolution(
     ];
     stages.push({
       title: decision.title,
-      explanation,
+      explanation: {
+        ...explanation,
+        lineNotes: explainLineChanges(
+          line,
+          nextLine,
+          numbersPlacedEarlier,
+          decision.placed,
+        ),
+      },
       placed: decision.placed,
       ruledOut: pairsRuledOutNow,
       placedSoFar: state.placed,
       ruledOutSoFar: ruledOutEarlier.map(({ pair }) => pair),
+      line: nextLine,
     });
+    line = nextLine;
   }
   return stages;
+}
+
+/** Says which numbers have to wait before they can go in the line, and which no longer have to. */
+function explainLineChanges(
+  line: LineEntry[],
+  nextLine: LineEntry[],
+  numbersPlacedEarlier: number[],
+  { smaller, larger }: NumberPair,
+): string[] {
+  const heldEarlier = removeNumbers(
+    numbersPlacedEarlier,
+    findGivenNumbers(line),
+  );
+  const heldNow = removeNumbers(
+    [smaller, larger, ...numbersPlacedEarlier],
+    findGivenNumbers(nextLine),
+  );
+  const newlyHeld = removeNumbers(heldNow, heldEarlier);
+  const released = removeNumbers(heldEarlier, heldNow);
+  const newestFirst = [...newlyHeld, ...removeNumbers(heldNow, newlyHeld)];
+  const heldNames = joinWords(newestFirst.map(String), "and");
+  const holding = `We're currently holding ${heldNames}.`;
+  const notes: string[] = [];
+  if (newlyHeld.length === 2) {
+    notes.push(
+      "We cannot be sure where either number goes in the bottom strip yet, " +
+        `so we'll hold them for now. ${holding}`,
+    );
+  } else if (newlyHeld.length === 1) {
+    const [held] = newlyHeld;
+    const other = held === smaller ? larger : smaller;
+    const unusedLineNumbers = removeNumbers(
+      findGivenNumbers(line),
+      numbersPlacedEarlier,
+    );
+    const whereOtherGoes = unusedLineNumbers.includes(other)
+      ? "is already in the bottom strip"
+      : "can be placed in the bottom strip";
+    const areEqual = smaller === larger;
+    notes.push(
+      `${areEqual ? "One " : ""}${other} ${whereOtherGoes}, but we do not ` +
+        `have enough information to place ${areEqual ? "the other " : ""}` +
+        `${held} yet. ${holding}`,
+    );
+  }
+  if (released.length > 0) {
+    const whatWasHeld =
+      released.length === 1
+        ? "a number to the bottom strip that we were holding from a previous " +
+          "step"
+        : "some numbers to the bottom strip that we were holding from " +
+          "previous steps";
+    notes.push(
+      `We now know enough to add ${whatWasHeld}: ` +
+        `${joinWords(released.map(String), "and")}.`,
+    );
+  }
+  return notes;
+}
+
+/** Takes one copy of each number out of the list. */
+function removeNumbers(numbers: number[], numbersToRemove: number[]): number[] {
+  const remainingNumbers = [...numbers];
+  for (const number of numbersToRemove) {
+    const index = remainingNumbers.indexOf(number);
+    if (index !== -1) {
+      remainingNumbers.splice(index, 1);
+    }
+  }
+  return remainingNumbers;
 }
 
 /** Finds a pair that every solution needs, or returns null if that takes more reasoning than a person could follow. */
@@ -305,7 +399,7 @@ function explainDecision(
   state: SolverState,
   decision: Decision,
   ruledOutEarlier: RuledOutPair[],
-): Explanation {
+): Omit<Explanation, "lineNotes"> {
   const { subject, placed, text, techniques } = decision;
   const otherPairs = findOtherPotentialPairs(state, subject, placed);
   const explainedPairs = explainOtherPairs(

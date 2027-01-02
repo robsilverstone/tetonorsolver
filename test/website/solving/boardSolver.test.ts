@@ -43,6 +43,10 @@ import {
 } from "../../../src/website/solving/solutionLayout.ts";
 import type { Clashes } from "../../../src/website/solving/solutionLayout.ts";
 import type { SolutionStage } from "../../../src/website/solving/solutionPath.ts";
+import {
+  addSolutionToBoard,
+  listShownPairs,
+} from "../../../src/website/solving/solutionView.ts";
 import { haveSameEntries } from "../../../src/website/board/undoHistory.ts";
 import {
   examplePuzzle,
@@ -250,6 +254,59 @@ test("every step can be shown on the board", () => {
   }
 });
 
+test("the newest pair is shown in the line unless its numbers are held", () => {
+  for (const puzzle of [examplePuzzle, puzzleWithTwo60s, puzzleOfFours]) {
+    const board = createBoard(puzzle);
+    const { solutions } = solveSuccessfully(board);
+    const stages = explainSolvedBoard(board, solutions, 0);
+    for (const [stageIndex, { explanation }] of stages.entries()) {
+      const view = {
+        solutions,
+        solutionIndex: 0,
+        stages,
+        stageIndex,
+        highlightedStepIndex: stageIndex,
+        tappedPair: null,
+      };
+      const shownBoard = addSolutionToBoard(view, board);
+      const newestPair = listShownPairs(view, shownBoard).at(-1)!;
+      const notes = explanation.lineNotes.join(" ");
+      const oneNumberShown = notes.includes("do not have enough") ? 1 : 2;
+      const shownCount = notes.includes("cannot be sure") ? 0 : oneNumberShown;
+      assert.equal(newestPair.lineIndexes.length, shownCount);
+      assert.ok(
+        newestPair.lineIndexes.every((index) =>
+          [newestPair.smaller, newestPair.larger].includes(
+            shownBoard.line[index]!,
+          ),
+        ),
+      );
+    }
+  }
+});
+
+test("a step shows only what is known by then, whatever was filled in", () => {
+  const board = createBoard(examplePuzzle);
+  const { solutions } = solveSuccessfully(board);
+  const stages = explainSolvedBoard(board, solutions, 0);
+  const finishedBoard = addPairsToBoard(board, solutions[0]);
+  for (const [stageIndex, stage] of stages.entries()) {
+    const view = {
+      solutions,
+      solutionIndex: 0,
+      stages,
+      stageIndex,
+      highlightedStepIndex: stageIndex,
+      tappedPair: null,
+    };
+    const shownBoard = addSolutionToBoard(view, finishedBoard);
+    assert.deepEqual(shownBoard, addSolutionToBoard(view, board));
+    const filledCells = shownBoard.cells.filter(isComplete);
+    assert.equal(filledCells.length, (stageIndex + 1) * 2);
+    assert.deepEqual(shownBoard.line, stage.line);
+  }
+});
+
 test("solving replaces whatever the player has wrong", () => {
   const board = createBoard(examplePuzzle);
   const boardsWithMistakes = [
@@ -352,7 +409,7 @@ test("a hint points to a grid number without giving its pair", () => {
     question:
       "What could this grid number pair with? If you tried each pair in " +
       "turn, what would it do to the options of other grid numbers?",
-    gridNumber: 8,
+    gridNumber: 12,
     lineIndexes: [],
   });
 });
@@ -648,9 +705,12 @@ test("a hint still asks about a place that every stage has in common", () => {
 });
 
 test("a hint says when a chain has more than a couple of stages", () => {
-  const { introduction, parts } = findHintSuccessfully(
-    createBoard(findTechniquePuzzle("Three-pair chain")),
-  );
+  const n = null;
+  const puzzle = {
+    grid: [23, 25, 24, 48, 120, 96, 23, 144, 24, 135, 26, 44, 20, 26, 84, 22],
+    line: [n, n, n, n, n, 8, 8, n, n, n, 15, n, n, 22, n, n],
+  };
+  const { introduction, parts } = findHintSuccessfully(createBoard(puzzle));
   assert.equal(
     introduction,
     "The next step needs a few stages of logic at once.",

@@ -26,7 +26,7 @@ export function TechniqueModal({
         <p key={paragraph}>{paragraph}</p>
       ))}
       {examples.map((example) => (
-        <TechniqueExample key={example.situation.text} {...example} />
+        <TechniqueExample key={example.heading} {...example} />
       ))}
     </Modal>
   );
@@ -38,6 +38,7 @@ function TechniqueExample({
   situation,
   steps,
 }: Example) {
+  const situationParts = Array.isArray(situation) ? situation : [situation];
   return (
     <>
       <h3>{heading}</h3>
@@ -45,7 +46,11 @@ function TechniqueExample({
         <p key={paragraph}>{paragraph}</p>
       ))}
       <h4>Situation</h4>
-      <TextWithPictures {...situation} />
+      {situationParts.map((part) => (
+        <div key={part.text} class="situation-part">
+          <TextWithPictures {...part} />
+        </div>
+      ))}
       <h4>Deductions</h4>
       <ol>
         {steps.map((step) => (

@@ -18,8 +18,8 @@ export type Example = {
   heading?: string;
   /** What is new since the example before. */
   introduction?: string[];
-  /** What the player can see, or has already worked out. */
-  situation: IllustratedText;
+  /** What the player can see, or has already worked out. This can be in several parts, to set the scene gradually. */
+  situation: IllustratedText | IllustratedText[];
   /** What to work out from there, with one stage of the thinking in each. */
   steps: IllustratedText[];
 };
@@ -82,6 +82,168 @@ const chainLinks: ChainLink[] = [
   { gridNumber: 13, taken: [3, 10], onlyOption: [6, 7] },
   { gridNumber: 17, taken: [3, 14], onlyOption: [5, 12] },
 ];
+
+const onlyPairForGridNumber: TechniqueExplanation = {
+  idea: [
+    "Every number in the grid has to pair with another one. If a grid number only " +
+      "has one possible partner, then they must pair up.",
+  ],
+  examples: [
+    {
+      heading: "One partner from the start",
+      introduction: [
+        "You can pair these up without having to work anything else out first.",
+      ],
+      situation: illustrate(
+        "Imagine these were the numbers in the grid, and you wanted to find " +
+          "a partner for 9.",
+        grid(9, 11, 12, 19, 20, 24),
+      ),
+      steps: [
+        illustrate(
+          "The only numbers that 9 can ever pair with are 6, 8, 10, 14, 18 " +
+            "and 20.",
+        ),
+        illustrate(
+          "20 is the only one of those in the grid, so 9 has to pair with 20.",
+          row(9, right(4, 5)),
+        ),
+      ],
+    },
+    {
+      heading: "Down to one partner",
+      introduction: [
+        "As you work through the puzzle, you'll rule out options. Keep checking " +
+          "to see if any of the grid numbers have only one option left.",
+      ],
+      situation: illustrate(
+        "Imagine you had these three options for 9 in the grid.",
+        row(9, possible(2, 7), possible(3, 6), possible(4, 5)),
+      ),
+      steps: [
+        illustrate(
+          "Then you find out that 14 and 18 both pair with other grid numbers.",
+          row(9, wrong(2, 7), wrong(3, 6), possible(4, 5)),
+        ),
+        illustrate(
+          "So 9's only option left is 20.",
+          row(9, wrong(2, 7), wrong(3, 6), right(4, 5)),
+        ),
+      ],
+    },
+    {
+      heading: "Repeated number",
+      introduction: [
+        "The same number can appear in the grid more than once. If there are " +
+          "two of the same number, and exactly two other numbers they can " +
+          "pair with, they must pair up with both of them. Same if there are " +
+          "three identical numbers with exactly three possible partners.",
+      ],
+      situation: illustrate(
+        "Imagine you had two 11s in the grid, and these were the only " +
+          "partners left for them.",
+        row(11, possible(4, 7), possible(5, 6)),
+        row(11, possible(4, 7), possible(5, 6)),
+      ),
+      steps: [
+        illustrate(
+          "One must pair up with 28, and the other with 30.",
+          row(11, right(4, 7)),
+          row(11, right(5, 6)),
+        ),
+      ],
+    },
+  ],
+};
+
+const bottomStripFit: TechniqueExplanation = {
+  title: "Bottom strip fit",
+  idea: [
+    "The bottom strip always goes in order from smallest to largest, so " +
+      "each number can only go in certain places.",
+    "If there's no room in the bottom strip for the numbers in a pair, that " +
+      "pair must be wrong. Sometimes that narrows a grid number's options " +
+      "down to just one pair.",
+  ],
+  examples: [
+    {
+      heading: "One gap",
+      situation: illustrate(
+        "Say you had these two options for 10 in the grid, and this was " +
+          "part of the bottom strip.",
+        row(10, possible(3, 7), possible(4, 6)),
+        line(plain(6), plain(8)),
+      ),
+      steps: [
+        illustrate(
+          "The bottom strip goes straight from 6 to 8, so there's nowhere " +
+            "for a 7 to go.",
+          line(highlighted(6), highlighted(8)),
+        ),
+        illustrate(
+          "Pairing 10 with 21 needs a 7, so we can rule that out. That " +
+            "means 10 has to pair with 24.",
+          row(10, wrong(3, 7), right(4, 6)),
+        ),
+      ],
+    },
+    {
+      heading: "Several gaps",
+      introduction: [
+        "You can usually tell by checking one gap in the bottom strip. It " +
+          "gets harder when a number could go in two different gaps, because " +
+          "filling one changes what's left for the other.",
+        "So count across all of those gaps at once, including the numbers " +
+          "from pairs you've already found. If a pair would mean there were " +
+          "more numbers than blanks, you can rule it out.",
+      ],
+      situation: illustrate(
+        "Say you had these options for 12 in the grid, and this was part " +
+          "of the bottom strip. The pairs you'd found so far needed two 5s " +
+          "and two 7s.",
+        row(12, possible(3, 9), possible(5, 7)),
+        line(plain(3), blank, plain(5), blank, plain(7), blank, plain(9)),
+      ),
+      steps: [
+        illustrate(
+          "A 5 could go in two of the blanks, and so could a 7, but they " +
+            "share the one in the middle.",
+          heading("Places for a 5"),
+          line(
+            plain(3),
+            highlightedBlank,
+            plain(5),
+            highlightedBlank,
+            plain(7),
+            blank,
+            plain(9),
+          ),
+          heading("Places for a 7"),
+          line(
+            plain(3),
+            blank,
+            plain(5),
+            highlightedBlank,
+            plain(7),
+            highlightedBlank,
+            plain(9),
+          ),
+        ),
+        illustrate(
+          "One 5 and one 7 are already in the bottom strip. The other 5 " +
+            "and the other 7 will take up two of the three blanks, so " +
+            "there's only one left.",
+        ),
+        illustrate(
+          "12 with 35 needs one more 5 and one more 7. Either of them " +
+            "would fit, but there's no room for both. So you can rule it " +
+            "out.",
+          row(12, possible(3, 9), wrong(5, 7)),
+        ),
+      ],
+    },
+  ],
+};
 
 const onlyPairForBlank: TechniqueExplanation = {
   idea: [
@@ -723,116 +885,10 @@ const chain: TechniqueExplanation = {
 
 /** There is one for each row of the difficulty table, in the same order. Techniques that build on each other share one. */
 export const techniqueExplanations: Record<string, TechniqueExplanation> = {
-  "Only pair for a grid number: only ever one partner": {
-    idea: [
-      "Some numbers in the grid only have one possible partner, right from " +
-        "the start. You can pair these up without having to work anything " +
-        "else out first.",
-    ],
-    examples: [
-      {
-        situation: illustrate(
-          "Imagine these were the numbers in the grid, and you wanted to " +
-            "find a partner for 9.",
-          grid(9, 11, 12, 13, 15, 16, 17, 19, 20, 24, 26, 30, 32, 42, 60, 63),
-        ),
-        steps: [
-          illustrate(
-            "The only numbers that 9 can ever pair with are 6, 8, 10, 14, 18 " +
-              "and 20.",
-          ),
-          illustrate(
-            "20 is the only one of those in the grid, so 9 has to pair with " +
-              "20.",
-            row(9, right(4, 5)),
-          ),
-        ],
-      },
-    ],
-  },
-  "Only pair for a grid number: the rest are ruled out": {
-    idea: [
-      "Numbers in the grid often start out with a few possible partners.",
-      "As you work through the puzzle, some of them pair up with other " +
-        "numbers, or turn out not to fit. When there's only one possible " +
-        "partner left, it must be the right one.",
-    ],
-    examples: [
-      {
-        situation: illustrate(
-          "Imagine you had these three options for 9 in the grid.",
-          row(9, possible(2, 7), possible(3, 6), possible(4, 5)),
-        ),
-        steps: [
-          illustrate(
-            "Then you find out that 14 and 18 both pair with other grid " +
-              "numbers.",
-            row(9, wrong(2, 7), wrong(3, 6), possible(4, 5)),
-          ),
-          illustrate(
-            "So 9's only option left is 20.",
-            row(9, wrong(2, 7), wrong(3, 6), right(4, 5)),
-          ),
-        ],
-      },
-    ],
-  },
-  "Bottom strip fit: the rest visibly don't fit": {
-    idea: [
-      "The bottom strip always goes in order from smallest to largest, so " +
-        "each number can only go in certain places.",
-      "If a number cannot fit in the bottom strip, any pair that uses it " +
-        "must be wrong. Sometimes that narrows a grid number's options down " +
-        "to just one pair.",
-    ],
-    examples: [
-      {
-        situation: illustrate(
-          "Say you had these two options for 10 in the grid, and this was " +
-            "part of the bottom strip.",
-          row(10, possible(3, 7), possible(4, 6)),
-          line(plain(6), plain(8)),
-        ),
-        steps: [
-          illustrate(
-            "The bottom strip goes straight from 6 to 8, so there's nowhere " +
-              "for a 7 to go.",
-            line(highlighted(6), highlighted(8)),
-          ),
-          illustrate(
-            "Pairing 10 with 21 needs a 7, so we can rule that out. That " +
-              "means 10 has to pair with 24.",
-            row(10, wrong(3, 7), right(4, 6)),
-          ),
-        ],
-      },
-    ],
-  },
-  "Only pair for a grid number: repeated number": {
-    idea: [
-      "The same number can appear in the grid more than once. If there are " +
-        "two of the same number, and exactly two other numbers they can pair " +
-        "with, they must pair up with both of them. Same if there are three " +
-        "identical numbers with exactly three possible partners.",
-    ],
-    examples: [
-      {
-        situation: illustrate(
-          "Imagine you had two 11s in the grid, and these were the only " +
-            "partners left for them.",
-          row(11, possible(4, 7), possible(5, 6)),
-          row(11, possible(4, 7), possible(5, 6)),
-        ),
-        steps: [
-          illustrate(
-            "One must pair up with 28, and the other with 30.",
-            row(11, right(4, 7)),
-            row(11, right(5, 6)),
-          ),
-        ],
-      },
-    ],
-  },
+  "Only pair for a grid number: only ever one partner": onlyPairForGridNumber,
+  "Only pair for a grid number: the rest are ruled out": onlyPairForGridNumber,
+  "Bottom strip fit: the rest visibly don't fit": bottomStripFit,
+  "Only pair for a grid number: repeated number": onlyPairForGridNumber,
   "Only pair for a bottom strip number": {
     idea: [
       "Start with a number in the bottom strip, and look for a pair that " +
@@ -874,65 +930,7 @@ export const techniqueExplanations: Record<string, TechniqueExplanation> = {
   "Closed group of 4": closedGroup,
   "Odd group: leaves 3": oddGroup,
   "Counting blanks: 1 other number": countingBlanks,
-  "No room across several gaps": {
-    idea: [
-      "Bottom strip fit is usually a matter of checking one gap in the " +
-        "bottom strip. It gets harder when a number could go in two " +
-        "different gaps, because filling one changes what's left for the " +
-        "other.",
-      "So count across all of those gaps at once, including the numbers from " +
-        "pairs you've already found. If a pair would mean there were more " +
-        "numbers than blanks, you can rule it out.",
-    ],
-    examples: [
-      {
-        situation: illustrate(
-          "Say you had these options for 12 in the grid, and this was part " +
-            "of the bottom strip. The pairs you'd found so far needed two 5s " +
-            "and two 7s.",
-          row(12, possible(3, 9), possible(5, 7)),
-          line(plain(3), blank, plain(5), blank, plain(7), blank, plain(9)),
-        ),
-        steps: [
-          illustrate(
-            "A 5 could go in two of the blanks, and so could a 7, but they " +
-              "share the one in the middle.",
-            heading("Places for a 5"),
-            line(
-              plain(3),
-              highlightedBlank,
-              plain(5),
-              highlightedBlank,
-              plain(7),
-              blank,
-              plain(9),
-            ),
-            heading("Places for a 7"),
-            line(
-              plain(3),
-              blank,
-              plain(5),
-              highlightedBlank,
-              plain(7),
-              highlightedBlank,
-              plain(9),
-            ),
-          ),
-          illustrate(
-            "One 5 and one 7 are already in the bottom strip. The other 5 " +
-              "and the other 7 will take up two of the three blanks, so " +
-              "there's only one left.",
-          ),
-          illustrate(
-            "12 with 35 needs one more 5 and one more 7. Either of them " +
-              "would fit, but there's no room for both. So you can rule it " +
-              "out.",
-            row(12, possible(3, 9), wrong(5, 7)),
-          ),
-        ],
-      },
-    ],
-  },
+  "No room across several gaps": bottomStripFit,
   "Colouring: 2–3 pairs": colouring,
   "Eight sums and eight products": {
     idea: [

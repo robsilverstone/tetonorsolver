@@ -1,5 +1,6 @@
 import { findPartnerNumber } from "../../logic/techniques/technique.ts";
 import { findPartnerOperation } from "../board/pairChoices.ts";
+import { CrossingOut } from "../components/Line.tsx";
 import { ChoiceContents } from "../components/PairChoicesTable.tsx";
 import type {
   Picture,
@@ -45,6 +46,7 @@ export function TechniquePicture({ picture }: { picture: Picture }) {
                 pair={pair}
                 operation={findPartnerOperation(pair, gridNumber)}
               />
+              {state === "wrong" && <CrossingOut />}
             </span>
           );
         })}
@@ -79,17 +81,19 @@ export function TechniquePicture({ picture }: { picture: Picture }) {
     );
   }
   return (
-    <div role="img" aria-label={describeLine(picture.entries)}>
-      <div class="picture-label">Bottom strip</div>
-      <div class="picture-line">
-        <span class="picture-entry">…</span>
-        {picture.entries.map(({ number, state }, index) => (
-          <span key={index} class={`picture-entry ${state}`}>
-            {number}
-          </span>
-        ))}
-        <span class="picture-entry">…</span>
-      </div>
+    <div
+      class="picture-line"
+      role="img"
+      aria-label={describeLine(picture.entries)}
+    >
+      <span class="picture-entry">…</span>
+      {picture.entries.map(({ number, state }, index) => (
+        <span key={index} class={`picture-entry ${state}`}>
+          {number}
+          {state === "used" && <CrossingOut />}
+        </span>
+      ))}
+      <span class="picture-entry">…</span>
     </div>
   );
 }

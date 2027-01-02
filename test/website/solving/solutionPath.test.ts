@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spellOut } from "../../../src/logic/lineNeeds.ts";
-import { includesPair } from "../../../src/puzzle/puzzle.ts";
+import {
+  findGivenNumbers,
+  includesPair,
+  listPairNumbers,
+} from "../../../src/puzzle/puzzle.ts";
 import type { NumberPair, Puzzle } from "../../../src/puzzle/puzzle.ts";
 import { createBoardFromPuzzle } from "../../../src/website/board/board.ts";
+import { fillCertainBlanks } from "../../../src/website/board/lineDeduction.ts";
 import {
   explainSolvedBoard,
   solveBoard,
@@ -182,7 +187,12 @@ test(
 );
 
 test("a step rules out another partner by following what it would do", () => {
-  const [{ stages }] = explainPuzzle(findTechniquePuzzle("One-pair chain"), 1);
+  const n = null;
+  const puzzle = {
+    grid: [90, 320, 60, 288, 19, 23, 14, 40, 240, 34, 24, 33, 48, 144, 32, 36],
+    line: [n, n, 3, n, 4, n, n, n, n, n, n, n, 20, 20, n, n],
+  };
+  const [{ stages }] = explainPuzzle(puzzle, 1);
   const [{ title, explanation }] = stages;
   assert.equal(title, "240 pairs with 32 (12 and 20)");
   assert.deepEqual(explanation.text, [
@@ -760,5 +770,69 @@ test("each step also shows what the steps before it ruled out", () => {
       );
       ruledOutBefore = ruledOutSoFar;
     }
+  }
+});
+
+test("a step explains numbers that cannot go in the line straight away", () => {
+  const [{ stages }] = explainPuzzle(examplePuzzle, 1);
+  const findNotes = (step: number) => stages[step - 1].explanation.lineNotes;
+  // This step finds 18 and 19, which the line starts with.
+  assert.deepEqual(findNotes(1), []);
+  assert.deepEqual(findNotes(4), [
+    "6 is already in the bottom strip, but we do not have enough " +
+      "information to place 44 yet. We're currently holding 44 and 10.",
+  ]);
+  assert.deepEqual(findNotes(5), [
+    "2 can be placed in the bottom strip, but we do not have enough " +
+      "information to place 26 yet. We're currently holding 26, 10 and 44.",
+  ]);
+  assert.deepEqual(findNotes(8), [
+    "We now know enough to add some numbers to the bottom strip that we " +
+      "were holding from previous steps: 10, 44, 26, 14 and 32.",
+  ]);
+  const [firstStage] = explainPuzzle(puzzleOfFours, 1)[0].stages;
+  assert.deepEqual(firstStage.explanation.lineNotes, [
+    "We cannot be sure where either number goes in the bottom strip yet, so " +
+      "we'll hold them for now. We're currently holding 2 and 2.",
+  ]);
+});
+
+test("each step fills in only the line numbers that are certain by then", () => {
+  for (const { puzzle, stages } of explainedCollection) {
+    let previousLine = puzzle.line;
+    for (const { line, placedSoFar } of stages) {
+      const numbers = listPairNumbers(placedSoFar);
+      assert.deepEqual(line, fillCertainBlanks(previousLine, numbers));
+      previousLine = line;
+    }
+    assert.ok(!previousLine.includes(null), describePuzzle(puzzle));
+  }
+});
+
+test("a step says which numbers are held, and when they can go in", () => {
+  for (const { puzzle, stages } of explainedCollection) {
+    for (const { line, placedSoFar, explanation } of stages) {
+      const notes = explanation.lineNotes.join(" ");
+      const held = listPairNumbers(placedSoFar);
+      for (const number of findGivenNumbers(line)) {
+        const index = held.indexOf(number);
+        if (index !== -1) {
+          held.splice(index, 1);
+        }
+      }
+      const listed = notes.match(/currently holding ([^.]*)\./)?.[1];
+      if (listed !== undefined) {
+        const listedNumbers = listed.match(/\d+/g)!.map(Number);
+        assert.deepEqual(
+          listedNumbers.sort((first, second) => first - second),
+          held.sort((first, second) => first - second),
+          describePuzzle(puzzle),
+        );
+      }
+    }
+    assert.doesNotMatch(
+      stages.at(-1)!.explanation.lineNotes.join(" "),
+      /holding \d/,
+    );
   }
 });

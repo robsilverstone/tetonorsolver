@@ -83,10 +83,7 @@ const promises: Record<string, DifficultyPromise> = {
     // It tries to avoid one, but often cannot with numbers this small.
     avoidedPuzzles: 0,
     givenNumberCounts: [6, 7, 8],
-    steps: [
-      { from: 2, to: 2, fewest: 0, most: 2 },
-      { from: 3, to: 8, fewest: 0, most: 0 },
-    ],
+    steps: [{ from: 2, to: 8, fewest: 0, most: 0 }],
     puzzleCount: 40,
   },
   Medium: {

@@ -14,8 +14,13 @@ import {
   isComplete,
 } from "./board.ts";
 import type { Board, BoardCell, Operation } from "./board.ts";
-import { fillCertainBlanks, hasRoomFor } from "./lineDeduction.ts";
 import {
+  fillCertainBlanks,
+  findMissingNumbers,
+  hasRoomFor,
+} from "./lineDeduction.ts";
+import {
+  addLineIndexes,
   addPairsToBoard,
   canShowCalculation,
   countFilledFields,
@@ -88,21 +93,38 @@ export function listPairChoices(
 
 /** Finds where each pair on the board is, including any of its numbers that are already in the line. */
 export function layOutPlacedPairs(board: Board): PairLayout[] {
-  const unusedLineNumbers = [...board.line];
-  function takeLineIndexes(numbers: number[]): number[] {
-    return numbers.flatMap((number) => {
-      const lineIndex = unusedLineNumbers.indexOf(number);
-      if (lineIndex === -1) {
-        return [];
-      }
-      unusedLineNumbers[lineIndex] = null;
-      return [lineIndex];
-    });
-  }
-  return findPlacedPairs(board).map((placement) => ({
-    ...placement,
-    lineIndexes: takeLineIndexes(listPairNumbers([placement])),
-  }));
+  return addLineIndexes(findPlacedPairs(board), board);
+}
+
+/** Lists the small numbers in the grid that are not in the line yet, whether or not they could go there. */
+export function listNumbersToPlace(board: Board): number[] {
+  return findMissingNumbers(board.line, listSmallNumbers(board));
+}
+
+/** Finds the places in the line where the grid uses the puzzle's own number, whether or not it is right to. */
+export function findUsedGivenIndexes(board: Board): number[] {
+  const unusedGivenNumbers = findGivenLine(board);
+  return listSmallNumbers(board).flatMap((number) => {
+    const lineIndex = unusedGivenNumbers.indexOf(number);
+    if (lineIndex === -1) {
+      return [];
+    }
+    unusedGivenNumbers[lineIndex] = null;
+    return [lineIndex];
+  });
+}
+
+/** Lists what is in the small cells. A pair's two cells share the same two numbers, so those only count once. */
+function listSmallNumbers(board: Board): number[] {
+  const placements = findPlacedPairs(board);
+  const numbersWithoutPairs = board.cells
+    .filter(
+      (_, cellIndex) =>
+        findPlacementUsingCell(placements, cellIndex) === undefined,
+    )
+    .flatMap(({ firstOperand, secondOperand }) => [firstOperand, secondOperand])
+    .filter((number) => number !== null);
+  return [...listPairNumbers(placements), ...numbersWithoutPairs];
 }
 
 /** Checks whether every cell is filled in correctly. */

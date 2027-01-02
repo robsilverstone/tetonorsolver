@@ -15,7 +15,7 @@ test("goes from the easiest difficulty to the hardest", () => {
 });
 
 test("the distance is 0 when the steps are just right", () => {
-  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 2, 0, 0]), 0);
+  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 1, 0, 0]), 0);
   assert.equal(measure("Medium", [0, 1, 1, 3, 0, 2, 0, 0]), 0);
   assert.equal(measure("Difficult", [0, 3, 4, 0, 3, 1, 1, 0]), 0);
   assert.equal(measure("Taxing", [1, 5, 3, 4, 3, 0, 0, 0]), 0);
@@ -28,14 +28,13 @@ test("the distance counts levels that are missing", () => {
 });
 
 test("the distance counts techniques that are missing", () => {
-  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 2, 0, 0], 2), 0);
-  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 2, 0, 0], 1), 1);
+  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 1, 0, 0], 2), 0);
+  assert.equal(measure("Easy", [0, 0, 0, 1, 1, 1, 0, 0], 1), 1);
   assert.equal(measure("Medium", [0, 1, 1, 3, 0, 2, 0, 0], 5), 0);
   assert.equal(measure("Medium", [0, 1, 1, 3, 0, 2, 0, 0], 2), 2);
 });
 
 test("the distance counts hard steps that there are too many of", () => {
-  assert.equal(measure("Easy", [0, 2, 2, 2, 2, 0, 0, 0]), 2);
   assert.equal(measure("Medium", [0, 3, 3, 2, 1, 0, 0, 0]), 1);
   assert.equal(measure("Taxing", [0, 5, 6, 3, 1, 1, 0, 0]), 1);
 });

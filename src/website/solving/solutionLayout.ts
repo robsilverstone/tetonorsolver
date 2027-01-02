@@ -1,15 +1,15 @@
-import { haveSameNumbers } from "../../puzzle/puzzle.ts";
+import { haveSameNumbers, listPairNumbers } from "../../puzzle/puzzle.ts";
 import type {
   NumberPair,
   PairPlacement,
   Solution,
 } from "../../puzzle/puzzle.ts";
-import { calculate, findEnteredLine } from "../board/board.ts";
+import { calculate, findEnteredLine, findGivenLine } from "../board/board.ts";
 import type { Board, BoardCell, CellField, Operation } from "../board/board.ts";
 
 /** A pair, with everywhere that it appears on the board. */
 export type PairLayout = PairPlacement & {
-  /** Where the smaller and larger numbers go in the line. This is empty when it is not certain yet. */
+  /** Where the smaller and larger numbers go in the line. This leaves out any that are not certain yet. */
   lineIndexes: number[];
 };
 
@@ -268,6 +268,37 @@ export function layOutStage(
     );
     return unusedPairs.splice(index, 1)[0];
   });
+}
+
+/**
+ * Finds where the pairs' numbers are in the board's line, leaving out any that are not there. Where the line repeats a number,
+ * the puzzle's own copies are used before the player's.
+ */
+export function addLineIndexes(
+  placements: PairPlacement[],
+  board: Board,
+): PairLayout[] {
+  const unusedLineNumbers = [...board.line];
+  const unusedGivenNumbers = findGivenLine(board);
+  function takeLineIndexes(numbers: number[]): number[] {
+    return numbers.flatMap((number) => {
+      const givenLineIndex = unusedGivenNumbers.indexOf(number);
+      const lineIndex =
+        givenLineIndex === -1
+          ? unusedLineNumbers.indexOf(number)
+          : givenLineIndex;
+      if (lineIndex === -1) {
+        return [];
+      }
+      unusedLineNumbers[lineIndex] = null;
+      unusedGivenNumbers[lineIndex] = null;
+      return [lineIndex];
+    });
+  }
+  return placements.map((placement) => ({
+    ...placement,
+    lineIndexes: takeLineIndexes(listPairNumbers([placement])),
+  }));
 }
 
 /** Shows these pairs on the board. This keeps what the player filled in, but not line numbers left from other pairs. */

@@ -11,8 +11,10 @@ import {
 } from "../../../src/website/board/board.ts";
 import type { Board, CellEntries } from "../../../src/website/board/board.ts";
 import {
+  findUsedGivenIndexes,
   isFinished,
   layOutPlacedPairs,
+  listNumbersToPlace,
   listPairChoices,
   selectPair,
   unpairCell,
@@ -334,11 +336,74 @@ test("a pair is laid out where the player has put it", () => {
   ]);
 });
 
+test("a pair's numbers are still to place until they are in the line", () => {
+  assert.deepEqual(listNumbersToPlace(board), []);
+  // Both of this pair's cells show its numbers, but the line only needs them once. It starts with a 24.
+  const paired = selectPair(
+    createBoardWithLine(examplePuzzle.line),
+    CELL_WITH_38,
+    pairMaking38And336,
+  );
+  assert.deepEqual(listNumbersToPlace(paired), [14]);
+  const line = paired.line.with(5, 14);
+  assert.deepEqual(listNumbersToPlace({ ...paired, line }), []);
+  assert.deepEqual(listNumbersToPlace(finish(examplePuzzle)), []);
+});
+
+test("numbers with no pair in the grid are still to place as well", () => {
+  // The line already has a 19, but only one.
+  const impossiblePair = enter(CELL_WITH_38, {
+    firstOperand: 19,
+    operation: "+",
+    secondOperand: 19,
+  });
+  assert.deepEqual(listNumbersToPlace(impossiblePair), [19]);
+  const wrongSum = enter(CELL_WITH_41, {
+    firstOperand: 300,
+    operation: "+",
+    secondOperand: 7,
+  });
+  assert.deepEqual(listNumbersToPlace(wrongSum), [7, 300]);
+  const halfFinished = enter(CELL_WITH_38, { secondOperand: 5 });
+  assert.deepEqual(listNumbersToPlace(halfFinished), [5]);
+});
+
+test("the grid uses the puzzle's line numbers even when it is wrong", () => {
+  const placeOf19 = examplePuzzle.line.indexOf(19);
+  const placeOf24 = examplePuzzle.line.indexOf(24);
+  assert.deepEqual(findUsedGivenIndexes(board), []);
+  const paired = selectPair(board, CELL_WITH_38, pairMaking38And336);
+  assert.deepEqual(findUsedGivenIndexes(paired), [placeOf24]);
+  const withoutPartner = enter(CELL_WITH_38, {
+    firstOperand: 19,
+    operation: "+",
+    secondOperand: 19,
+  });
+  assert.deepEqual(findUsedGivenIndexes(withoutPartner), [placeOf19]);
+  const halfFinished = enter(CELL_WITH_41, { secondOperand: 24 });
+  assert.deepEqual(findUsedGivenIndexes(halfFinished), [placeOf24]);
+  // The player's own line numbers are not the puzzle's.
+  const line = board.line.with(5, 14);
+  assert.deepEqual(findUsedGivenIndexes({ ...paired, line }), [placeOf24]);
+});
+
 test("pairs that share a number each have their own copy in the line", () => {
   const lineIndexes = layOutPlacedPairs(finish(puzzleOfFours)).flatMap(
     (pair) => pair.lineIndexes,
   );
   assert.equal(new Set(lineIndexes).size, 16);
+});
+
+test("a pair uses the puzzle's copy of a number before the player's", () => {
+  const startedBoard = createBoardWithLine([null, 14, ...Array(14).fill(null)]);
+  const line = [14, 14, 24, ...Array(13).fill(null)];
+  const { cells } = enter(CELL_WITH_38, {
+    firstOperand: 14,
+    operation: "+",
+    secondOperand: 24,
+  });
+  const [pair] = layOutPlacedPairs({ ...startedBoard, cells, line });
+  assert.deepEqual(pair.lineIndexes, [1, 2]);
 });
 
 test("a board is finished only when every cell is right", () => {

@@ -27,6 +27,8 @@ type LineProps = {
   puzzleIndexes: number[];
   /** The places that can't be changed, because the site made the puzzle. */
   lockedIndexes: number[];
+  /** The places that hold the puzzle's own numbers and are already used in the grid. */
+  crossedOutIndexes: number[];
   onType: (lineIndex: number, value: number) => void;
   onDelete: (lineIndex: number, value: number | null) => void;
   onSelect: (lineIndex: number) => void;
@@ -44,6 +46,7 @@ export function Line(props: LineProps) {
     isReadOnly,
     puzzleIndexes,
     lockedIndexes,
+    crossedOutIndexes,
     onType,
     onDelete,
     onSelect,
@@ -70,23 +73,34 @@ export function Line(props: LineProps) {
           ? "wrong"
           : "";
         return (
-          <NumberInput
-            key={lineIndex}
-            value={isHalfTyped ? halfTypedNumber.number : entry}
-            range={findRangeBetweenNeighbours(enteredLine, lineIndex)}
-            label={`Bottom strip number ${lineIndex + 1}`}
-            className={
-              `line-number ${puzzleClass} ${highlightClass} ` +
-              `${selectedClass} ${wrongClass}`
-            }
-            isReadOnly={isReadOnly || lockedIndexes.includes(lineIndex)}
-            onType={(value) => onType(lineIndex, value)}
-            onDelete={(value) => onDelete(lineIndex, value)}
-            onSelect={() => onSelect(lineIndex)}
-            onLeave={onLeave}
-          />
+          <div key={lineIndex} class="line-place">
+            <NumberInput
+              value={isHalfTyped ? halfTypedNumber.number : entry}
+              range={findRangeBetweenNeighbours(enteredLine, lineIndex)}
+              label={`Bottom strip number ${lineIndex + 1}`}
+              className={
+                `line-number ${puzzleClass} ${highlightClass} ` +
+                `${selectedClass} ${wrongClass}`
+              }
+              isReadOnly={isReadOnly || lockedIndexes.includes(lineIndex)}
+              onType={(value) => onType(lineIndex, value)}
+              onDelete={(value) => onDelete(lineIndex, value)}
+              onSelect={() => onSelect(lineIndex)}
+              onLeave={onLeave}
+            />
+            {crossedOutIndexes.includes(lineIndex) && <CrossingOut />}
+          </div>
         );
       })}
     </section>
+  );
+}
+
+/** A line from the bottom left corner to the top right, over whatever it is inside. */
+export function CrossingOut() {
+  return (
+    <svg class="crossing-out" aria-hidden="true">
+      <line x1="0" y1="100%" x2="100%" y2="0" />
+    </svg>
   );
 }

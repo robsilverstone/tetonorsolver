@@ -10,6 +10,7 @@ import type {
 } from "../../../src/website/board/board.ts";
 import {
   changeOperation,
+  changeOperationAndOtherOperand,
   deleteFromCell,
   typeInCell,
 } from "../../../src/website/board/cellDeduction.ts";
@@ -149,6 +150,33 @@ test("changing the sign leaves the numbers alone", () => {
     "+",
     20,
   ]);
+});
+
+test("changing the sign after an operand works out the other operand", () => {
+  // 24 could be 3 + 21 or 3 × 8, so typing the 3 is not enough.
+  const typedCell = typeInOrder({ gridNumber: 24, firstOperand: 3 });
+  assert.deepEqual(listEntries(typedCell), [24, 3, null, null]);
+  const press = (cell: BoardCell, operation: "+" | "×" | null) =>
+    changeOperationAndOtherOperand(cell, operation, "firstOperand");
+  const plusCell = press(typedCell, "+");
+  assert.deepEqual(listEntries(plusCell), [24, 3, "+", 21]);
+  const timesCell = press(plusCell, "×");
+  assert.deepEqual(listEntries(timesCell), [24, 3, "×", 8]);
+  assert.deepEqual(listEntries(press(timesCell, null)), [24, 3, null, null]);
+  // Another number keeps the sign and works out its partner again.
+  const retypedCell = typeInCell(timesCell, "firstOperand", 4);
+  assert.deepEqual(listEntries(retypedCell), [24, 4, "×", 6]);
+});
+
+test("changing the sign only takes out a number that was worked out", () => {
+  const press = (cell: BoardCell, operation: "+" | "×") =>
+    changeOperationAndOtherOperand(cell, operation, "secondOperand");
+  const deducedCell = typeInOrder({ gridNumber: 24, secondOperand: 5 });
+  assert.deepEqual(listEntries(deducedCell), [24, 19, "+", 5]);
+  const clearedCell = press(deducedCell, "×");
+  assert.deepEqual(listEntries(clearedCell), [24, null, "×", 5]);
+  const typedCell = { ...deducedCell, deducedFields: [] };
+  assert.deepEqual(listEntries(press(typedCell, "×")), [24, 19, "×", 5]);
 });
 
 test(

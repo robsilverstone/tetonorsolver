@@ -22,8 +22,15 @@ const everyExample = everyExplanation.flatMap(([name, { examples }]) =>
   ]),
 );
 
+function listSituationParts({ situation }: Example): IllustratedText[] {
+  return Array.isArray(situation) ? situation : [situation];
+}
+
 function listExampleParts({ examples }: TechniqueExplanation) {
-  return examples.flatMap(({ situation, steps }) => [situation, ...steps]);
+  return examples.flatMap((example) => [
+    ...listSituationParts(example),
+    ...example.steps,
+  ]);
 }
 
 function listPictures(explanation: TechniqueExplanation) {
@@ -99,6 +106,15 @@ test("techniques that build on each other share an explanation", () => {
     (names) => names.length > 1,
   );
   assert.deepEqual(sharedNames, [
+    [
+      "Only pair for a grid number: only ever one partner",
+      "Only pair for a grid number: the rest are ruled out",
+      "Only pair for a grid number: repeated number",
+    ],
+    [
+      "Bottom strip fit: the rest visibly don't fit",
+      "No room across several gaps",
+    ],
     ["Only pair for a blank", "Only pair for a blank: several blanks"],
     ["One step ahead", "One step ahead: several blanks can't be filled"],
     ["Closed group of 2", "Closed group of 3", "Closed group of 4"],
@@ -128,10 +144,12 @@ test("each example has a heading if there are several", () => {
 });
 
 test("a situation shows the line after everything in the grid", () => {
-  for (const [name, { situation }] of everyExample) {
-    const kinds = situation.pictures.map(({ kind }) => kind);
-    const lineIndex = kinds.indexOf("line");
-    assert.ok([-1, kinds.length - 1].includes(lineIndex), name);
+  for (const [name, example] of everyExample) {
+    for (const { pictures } of listSituationParts(example)) {
+      const kinds = pictures.map(({ kind }) => kind);
+      const lineIndex = kinds.indexOf("line");
+      assert.ok([-1, kinds.length - 1].includes(lineIndex), name);
+    }
   }
 });
 
@@ -141,7 +159,10 @@ test("every example has steps, and most have pictures", () => {
       ({ pictures }) => pictures.length === 0,
     );
     assert.ok(example.steps.length > 0, name);
-    assert.ok(example.situation.pictures.length > 0, name);
+    const situationPictures = listSituationParts(example).flatMap(
+      ({ pictures }) => pictures,
+    );
+    assert.ok(situationPictures.length > 0, name);
     assert.ok(stepsWithoutPictures.length <= 1, name);
   }
 });
@@ -194,12 +215,13 @@ test("every pair in the words is in the pictures too", () => {
 });
 
 test("the situation shows every pair that comes up in the steps", () => {
-  for (const [name, { situation, steps }] of everyExample) {
-    const firstPairs = listPicturedPairs([situation]);
-    const firstNumbers = situation.pictures.flatMap((picture) =>
-      picture.kind === "grid" ? picture.numbers : [],
-    );
-    for (const pair of listPicturedPairs(steps)) {
+  for (const [name, example] of everyExample) {
+    const situationParts = listSituationParts(example);
+    const firstPairs = listPicturedPairs(situationParts);
+    const firstNumbers = situationParts
+      .flatMap(({ pictures }) => pictures)
+      .flatMap((picture) => (picture.kind === "grid" ? picture.numbers : []));
+    for (const pair of listPicturedPairs(example.steps)) {
       const bothNumbersShown = pair
         .split(",")
         .every((number) => firstNumbers.includes(Number(number)));

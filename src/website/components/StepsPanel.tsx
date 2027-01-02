@@ -114,7 +114,7 @@ type StepExplanationProps = {
 };
 
 function StepExplanation({
-  explanation: { text, techniques, focus, options, answers },
+  explanation: { text, techniques, focus, options, answers, lineNotes },
   onOpenTechnique,
 }: StepExplanationProps) {
   const firstMention = text.findIndex((line) => line.includes(focus));
@@ -148,6 +148,9 @@ function StepExplanation({
           ))}
           <TechniquesUsed names={techniques} onOpen={onOpenTechnique} />
         </div>
+      ))}
+      {lineNotes.map((note) => (
+        <p key={note}>{note}</p>
       ))}
     </div>
   );

@@ -16,6 +16,7 @@ import type {
   CellEntries,
   CellField,
   NumberPlace,
+  OperandField,
   Operation,
 } from "./board/board.ts";
 import {
@@ -27,10 +28,13 @@ import {
 } from "./board/boardEdits.ts";
 import {
   changeOperation,
+  changeOperationAndOtherOperand,
   deleteFromCell,
   typeInCell,
 } from "./board/cellDeduction.ts";
 import {
+  findUsedGivenIndexes,
+  listNumbersToPlace,
   listPairChoices,
   selectPair,
   unpairCell,
@@ -76,6 +80,7 @@ import type { Problem } from "./solving/boardSolver.ts";
 import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
 import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
 import {
+  addSolutionToBoard,
   highlightSolution,
   listRuledOutPairs,
   listShownPairs,
@@ -123,6 +128,9 @@ type OpenViews = {
 /** Where the player can fill things in. */
 type PuzzleArea = "grid" | "line";
 
+/** A small number that the player has just changed, until they do anything else except change the sign beside it. */
+type ChangedOperand = { cellIndex: number; field: OperandField };
+
 /** Something that the player tapped, to see what it is paired with. */
 type TappedPlace = { cellIndex: number } | { lineIndex: number };
 
@@ -155,6 +163,9 @@ export function PuzzlePage({
   const [selectedPlace, setSelectedPlace] = useState<NumberPlace | null>(null);
   /** The place whose pair is highlighted, until something else needs highlighting. */
   const [tappedPlace, setTappedPlace] = useState<TappedPlace | null>(null);
+  const [changedOperand, setChangedOperand] = useState<ChangedOperand | null>(
+    null,
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [undoHistory, setUndoHistory] =
@@ -166,11 +177,13 @@ export function PuzzlePage({
   /** The start of the name of everything that gets counted here. */
   const tabName = isForRandomPuzzles ? "new puzzle" : "solver";
 
+  const shownBoard =
+    solutionView === null ? board : addSolutionToBoard(solutionView, board);
   const shownPairs =
-    solutionView === null ? [] : listShownPairs(solutionView, board);
-  const shownBoard = addPairsToBoard(board, shownPairs);
+    solutionView === null ? [] : listShownPairs(solutionView, shownBoard);
   const ruledOutPairs =
     solutionView === null ? [] : listRuledOutPairs(solutionView);
+  const numbersToPlace = listNumbersToPlace(shownBoard);
   const highlights = findHighlights();
 
   const isPuzzleStored = board.givenLine !== null;
@@ -216,6 +229,27 @@ export function PuzzlePage({
       });
     }
   }, [isSolved, stageIndex, hasHint, isChecked]);
+
+  useEffect(() => {
+    function handlePointerUp({ target }: PointerEvent) {
+      // Scrolling the page never gets this far, so it does not lose the player's place.
+      if ((target as Element).closest("button, input, a") === null) {
+        releaseSelection();
+      }
+    }
+    function handleClick({ target }: MouseEvent) {
+      const button = (target as Element).closest("button, a");
+      if (button !== null && !button.matches(".operation")) {
+        setChangedOperand(null);
+      }
+    }
+    document.addEventListener("pointerup", handlePointerUp);
+    document.addEventListener("click", handleClick);
+    return () => {
+      document.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("click", handleClick);
+    };
+  }, []);
 
   // This waits until the player wants a random puzzle, to save their battery.
   const needsFirstPuzzle = isForRandomPuzzles && !isPuzzleStored;
@@ -324,7 +358,9 @@ export function PuzzlePage({
 
   function solve() {
     return runTask(async () => {
-      const result = await runInBackground("solve", board);
+      // Answers left from solving it before would rule out every other solution.
+      const startingBoard = board.wasSolvedBySite ? clearEntries(board) : board;
+      const result = await runInBackground("solve", startingBoard);
       if ("problem" in result) {
         setMessage(result.problem);
       } else {
@@ -551,6 +587,30 @@ export function PuzzlePage({
       `${field} ${cellIndex}`,
       "grid",
     );
+    rememberChangedOperand(cellIndex, field);
+  }
+
+  function deleteFromGrid<Field extends CellField>(
+    cellIndex: number,
+    field: Field,
+    value: CellEntries[Field] | null,
+  ) {
+    showAfterDeleting(
+      changeCell(board, cellIndex, (cell) =>
+        deleteFromCell(cell, field, value),
+      ),
+      `${field} ${cellIndex}`,
+      "grid",
+    );
+    if (value === null) {
+      setChangedOperand(null);
+    } else {
+      rememberChangedOperand(cellIndex, field);
+    }
+  }
+
+  function rememberChangedOperand(cellIndex: number, field: CellField) {
+    setChangedOperand(isOperand(field) ? { cellIndex, field } : null);
   }
 
   function typeInLine(lineIndex: number, value: number) {
@@ -647,7 +707,9 @@ export function PuzzlePage({
 
   function changeSign(cellIndex: number, operation: Operation | null) {
     const changedBoard = changeCell(board, cellIndex, (cell) =>
-      changeOperation(cell, operation),
+      changedOperand?.cellIndex === cellIndex
+        ? changeOperationAndOtherOperand(cell, operation, changedOperand.field)
+        : changeOperation(cell, operation),
     );
     changeByHand(changedBoard, null, "grid");
   }
@@ -672,8 +734,13 @@ export function PuzzlePage({
 
   function selectCell(cellIndex: number, field: CellField) {
     setUndoHistory(finishEdit);
-    const isSmallNumber = field === "firstOperand" || field === "secondOperand";
-    setSelectedPlace(isSmallNumber ? { cellIndex, field } : null);
+    setSelectedPlace(isOperand(field) ? { cellIndex, field } : null);
+    const isStillChanging =
+      changedOperand?.cellIndex === cellIndex &&
+      (field === "operation" || field === changedOperand.field);
+    if (!isStillChanging) {
+      setChangedOperand(null);
+    }
     setTappedPlace({ cellIndex });
     highlightTappedCell(cellIndex);
   }
@@ -681,6 +748,7 @@ export function PuzzlePage({
   function selectLineNumber(lineIndex: number) {
     setUndoHistory(finishEdit);
     setSelectedPlace({ lineIndex });
+    setChangedOperand(null);
     setTappedPlace({ lineIndex });
     highlightTappedPair((pair) => pair.lineIndexes.includes(lineIndex));
   }
@@ -776,15 +844,7 @@ export function PuzzlePage({
             isPuzzleLocked={isForRandomPuzzles}
             isReadOnly={isReadOnly}
             onType={typeInGrid}
-            onDelete={(cellIndex, field, value) =>
-              showAfterDeleting(
-                changeCell(board, cellIndex, (cell) =>
-                  deleteFromCell(cell, field, value),
-                ),
-                `${field} ${cellIndex}`,
-                "grid",
-              )
-            }
+            onDelete={deleteFromGrid}
             onChangeOperation={changeSign}
             onSelect={selectCell}
           />
@@ -800,11 +860,17 @@ export function PuzzlePage({
             isReadOnly={isReadOnly || needsFirstPuzzle}
             puzzleIndexes={puzzleLineIndexes}
             lockedIndexes={lockedLineIndexes}
+            crossedOutIndexes={findUsedGivenIndexes(shownBoard)}
             onType={typeInLine}
             onDelete={deleteFromLine}
             onSelect={selectLineNumber}
             onLeave={() => setHalfTypedView(null)}
           />
+          {numbersToPlace.length > 0 && (
+            <p class="still-to-place">
+              {`Still to place: ${numbersToPlace.join(", ")}`}
+            </p>
+          )}
           {!isWideScreen && puzzleActions}
         </div>
 
@@ -896,6 +962,10 @@ export function PuzzlePage({
       )}
     </div>
   );
+}
+
+function isOperand(field: CellField): field is OperandField {
+  return field === "firstOperand" || field === "secondOperand";
 }
 
 /** Finds the pair that the player tapped, if they have found both of its numbers. */
