@@ -352,7 +352,7 @@ test("a hint points to a grid number without giving its pair", () => {
     question:
       "What could this grid number pair with? If you tried each pair in " +
       "turn, what would it do to the options of other grid numbers?",
-    gridNumber: 16,
+    gridNumber: 8,
     lineIndexes: [],
   });
 });
@@ -599,14 +599,14 @@ test("a hint has a part for each stage of a chain of logic", () => {
         lineIndexes: [],
       },
       {
-        question: "Then check how many items this grid number can pair with.",
-        gridNumber: 22,
-        lineIndexes: [],
-      },
-      {
         question: "Then what pairs could use this bottom strip number?",
         gridNumber: null,
         lineIndexes: [7],
+      },
+      {
+        question: "Then check how many items this grid number can pair with.",
+        gridNumber: 22,
+        lineIndexes: [],
       },
     ],
   });
@@ -628,13 +628,14 @@ test("a hint only asks about the same place once in a row", () => {
 test("a hint still asks about a place that every stage has in common", () => {
   const n = null;
   const board = createBoard({
-    grid: [60, 35, 300, 288, 44, 15, 24, 288, 45, 108, 324, 23, 14, 54, 36, 21],
-    line: [n, n, 6, n, 9, 9, n, n, 12, n, n, n, n, n, n, n],
+    grid: [21, 35, 300, 324, 15, 14, 54, 45, 288, 288, 23, 108, 36, 60, 44, 24],
+    line: [n, n, n, n, 9, 9, 9, n, 12, n, n, n, n, n, n, n],
   });
   const { solutions } = solveSuccessfully(board);
-  const [firstStage] = explainSolvedBoard(board, solutions, 0);
+  const stages = explainSolvedBoard(board, solutions, 0);
+  const pairsSoFar = stages.slice(0, 2).map(({ placed }) => placed);
   const { introduction, parts } = findHintSuccessfully(
-    addPairsToBoard(board, layOutStage([firstStage.placed], solutions[0])),
+    addPairsToBoard(board, layOutStage(pairsSoFar, solutions[0])),
   );
   assert.equal(
     introduction,
@@ -642,7 +643,7 @@ test("a hint still asks about a place that every stage has in common", () => {
   );
   assert.deepEqual(
     parts.map(({ gridNumber, lineIndexes }) => gridNumber ?? lineIndexes),
-    [21, [4]],
+    [54, [4]],
   );
 });
 
@@ -658,7 +659,7 @@ test("a hint says when a chain has more than a couple of stages", () => {
   assert.match(firstPart.question, /^What /);
   assert.ok(laterParts.every(({ question }) => question.startsWith("Then ")));
   const places = parts.map(({ gridNumber }) => gridNumber);
-  assert.deepEqual(places, [13, 9, 9, 40, 16]);
+  assert.deepEqual(places, [48, null, 26, 26, 24]);
 });
 
 test("a hint points to a line number that another pair would waste", () => {

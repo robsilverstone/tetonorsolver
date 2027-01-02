@@ -1,4 +1,3 @@
-import { hasExactlyOneSolution } from "./bruteForceSolver.ts";
 import { measureDistance } from "./difficulty.ts";
 import type { Difficulty, SizeTarget } from "./difficulty.ts";
 import { countPairs, findIsolatedPairs, listPairNumbers } from "./puzzle.ts";
@@ -38,7 +37,7 @@ type PairRules = {
 };
 
 /** The choices that make up a puzzle, kept separate so that one can change at a time. */
-type Draft = {
+export type Draft = {
   pairs: NumberPair[];
   blankIndexes: number[];
   gridOrder: number[];
@@ -66,8 +65,8 @@ export const LOWEST_BIG_NUMBER = 175;
 /** Gaps between smaller numbers are not noticeable. */
 export const LOWEST_NUMBER_WITH_GAP_LIMIT = 100;
 
-/** Mind-bending takes about 10 on average, so this is only reached if the puzzle asked for is nearly impossible. */
-const MAXIMUM_ATTEMPTS = 100;
+/** Mind-bending can take over 100 when its numbers are large, so this is only reached if the puzzle is nearly impossible. */
+const MAXIMUM_ATTEMPTS = 1000;
 
 /** This nearly always finds the right sizes, except when Easy avoids the latest puzzle. More would keep players waiting. */
 const MAXIMUM_DRAWS = 100_000;
@@ -75,7 +74,7 @@ const MAXIMUM_DRAWS = 100_000;
 /** After this many changes in a row that get no closer, starting again is quicker. */
 const MAXIMUM_WASTED_CHANGES = 250;
 
-/** Builds a puzzle with exactly one solution, which a person can enjoy finding. */
+/** Builds a puzzle that a person can enjoy solving without having to guess, which also means that it has one solution. */
 export function buildPuzzle({
   difficulty,
   recentGrids = [],
@@ -161,7 +160,7 @@ function tryToBuild(
   random: RandomSource,
 ): Puzzle | null {
   for (let attempt = 0; attempt < MAXIMUM_ATTEMPTS; attempt++) {
-    const draft = createDraftWithOneSolution(pairRules, blankCount, random);
+    const draft = createDraft(pairRules, blankCount, random);
     if (draft === null) {
       return null;
     }
@@ -190,9 +189,6 @@ function changeUntilRight(
     wastedChangeCount++;
     const draft = changeDraft(bestDraft, pairRules, random);
     const puzzle = createPuzzle(draft);
-    if (!hasExactlyOneSolution(puzzle)) {
-      continue;
-    }
     const distance = measurePuzzle(puzzle, difficulty);
     if (distance < bestDistance) {
       wastedChangeCount = 0;
@@ -203,6 +199,13 @@ function changeUntilRight(
     }
   }
   return bestDistance === 0 ? createPuzzle(bestDraft) : null;
+}
+
+export function hasRightDifficulty(
+  puzzle: Puzzle,
+  difficulty: Difficulty,
+): boolean {
+  return measurePuzzle(puzzle, difficulty) === 0;
 }
 
 /** Measures how far a puzzle is from the difficulty. A puzzle that is too hard, or no fun, is as far away as can be. */
@@ -235,7 +238,7 @@ function isEnjoyable(stage: SolvingStage): boolean {
 }
 
 /** Lists every pair whose sum and product can both go in the grid. */
-function listAllowedPairs(
+export function listAllowedPairs(
   highestGridNumber: number,
   gridNumbersToAvoid: number[],
 ): NumberPair[] {
@@ -253,26 +256,21 @@ function listAllowedPairs(
 }
 
 /** Returns null if the pairs never turn out to be the right sizes. */
-function createDraftWithOneSolution(
+function createDraft(
   pairRules: PairRules,
   blankCount: number,
   random: RandomSource,
 ): Draft | null {
-  while (true) {
-    const pairs = drawPairs(pairRules, random);
-    if (pairs === null) {
-      return null;
-    }
-    const cellCount = pairs.length * 2;
-    const draft = {
-      pairs,
-      blankIndexes: shuffleIndexes(cellCount, random).slice(0, blankCount),
-      gridOrder: shuffleIndexes(cellCount, random),
-    };
-    if (hasExactlyOneSolution(createPuzzle(draft))) {
-      return draft;
-    }
+  const pairs = drawPairs(pairRules, random);
+  if (pairs === null) {
+    return null;
   }
+  const cellCount = pairs.length * 2;
+  return {
+    pairs,
+    blankIndexes: shuffleIndexes(cellCount, random).slice(0, blankCount),
+    gridOrder: shuffleIndexes(cellCount, random),
+  };
 }
 
 function drawPairs(
@@ -357,7 +355,11 @@ function listGridNumbers(pairs: NumberPair[]): number[] {
   ]);
 }
 
-function createPuzzle({ pairs, blankIndexes, gridOrder }: Draft): Puzzle {
+export function createPuzzle({
+  pairs,
+  blankIndexes,
+  gridOrder,
+}: Draft): Puzzle {
   const gridNumbers = listGridNumbers(pairs);
   const lineNumbers = listPairNumbers(pairs).sort(
     (first, second) => first - second,
@@ -420,7 +422,7 @@ function listNumbersUpTo(highest: number): number[] {
   return Array.from({ length: highest }, (_, index) => index + 1);
 }
 
-function shuffleIndexes(length: number, random: RandomSource): number[] {
+export function shuffleIndexes(length: number, random: RandomSource): number[] {
   const indexes = Array.from({ length }, (_, index) => index);
   for (let index = indexes.length - 1; index > 0; index--) {
     const otherIndex = chooseRandomIndex(index + 1, random);

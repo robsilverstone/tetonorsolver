@@ -1,5 +1,4 @@
 import { findDeadEnd } from "../deadEnd.ts";
-import type { DeadEnd } from "../deadEnd.ts";
 import { findGivenNumberNeeds, findPairsThatSupply } from "../lineNeeds.ts";
 import {
   findDifferentPairs,
@@ -46,42 +45,29 @@ export function createColouring({
     level,
     *findDeductions(state) {
       for (const twoColours of colourPairs(state)) {
-        const deduction = isInSizeRange(twoColours.flat().length, colouredPairs)
-          ? compareColours(state, twoColours)
-          : null;
-        if (deduction !== null) {
-          yield deduction;
+        if (isInSizeRange(twoColours.flat().length, colouredPairs)) {
+          yield* compareColours(state, twoColours);
         }
       }
     },
   };
 }
 
-function compareColours(
+function* compareColours(
   state: SolverState,
   [firstColour, secondColour]: TwoColours,
-): Deduction | null {
-  const stateWithFirstColour = tryPlacingPairs(state, firstColour);
-  const problemWithFirstColour =
-    stateWithFirstColour && findDeadEnd(stateWithFirstColour);
-  if (stateWithFirstColour === null || problemWithFirstColour !== null) {
-    return ruleOutColour(
-      state,
-      firstColour,
-      secondColour,
-      problemWithFirstColour,
-    );
+): Generator<Deduction> {
+  const stateWithFirstColour = tryColour(state, firstColour);
+  const stateWithSecondColour = tryColour(state, secondColour);
+  // Both can be wrong when this is part of a chain, because the pair that the chain supposes might be wrong.
+  if (stateWithFirstColour === null) {
+    yield ruleOutColour(state, firstColour, secondColour);
   }
-  const stateWithSecondColour = tryPlacingPairs(state, secondColour);
-  const problemWithSecondColour =
-    stateWithSecondColour && findDeadEnd(stateWithSecondColour);
-  if (stateWithSecondColour === null || problemWithSecondColour !== null) {
-    return ruleOutColour(
-      state,
-      secondColour,
-      firstColour,
-      problemWithSecondColour,
-    );
+  if (stateWithSecondColour === null) {
+    yield ruleOutColour(state, secondColour, firstColour);
+  }
+  if (stateWithFirstColour === null || stateWithSecondColour === null) {
+    return;
   }
 
   const eliminated = state.candidates.filter(
@@ -90,9 +76,9 @@ function compareColours(
       !isPossibleIn(stateWithSecondColour, candidate),
   );
   if (eliminated.length === 0) {
-    return null;
+    return;
   }
-  return {
+  yield {
     explain: (pair) => {
       const clashes = explainEveryPossibility([
         {
@@ -114,16 +100,26 @@ function compareColours(
   };
 }
 
+/** Places every pair of one colour, or returns null if that is impossible or leads to a dead end. */
+function tryColour(
+  state: SolverState,
+  colour: PairPlacement[],
+): SolverState | null {
+  const nextState = tryPlacingPairs(state, colour);
+  return nextState !== null && findDeadEnd(nextState) === null
+    ? nextState
+    : null;
+}
+
 function ruleOutColour(
   state: SolverState,
   wrongColour: PairPlacement[],
   otherColour: PairPlacement[],
-  deadEnd: DeadEnd | null,
 ): Deduction {
   return {
     explain: () => [
       ...describeTwoPossibilities(state, otherColour, wrongColour),
-      `That's impossible. ${explainProblem(state, wrongColour, deadEnd)}`,
+      `That's impossible. ${explainProblem(state, wrongColour)}`,
     ],
     placed: [],
     eliminated: wrongColour,
@@ -147,10 +143,10 @@ function describeTwoPossibilities(
 function explainProblem(
   state: SolverState,
   wrongColour: PairPlacement[],
-  deadEnd: DeadEnd | null,
 ): string {
   const finalState = tryPlacingPairs(state, wrongColour);
-  if (deadEnd === null || finalState === null) {
+  const deadEnd = finalState && findDeadEnd(finalState);
+  if (finalState === null || deadEnd === null) {
     return explainFirstClash(state, wrongColour);
   }
   return explainWithLostPairs(

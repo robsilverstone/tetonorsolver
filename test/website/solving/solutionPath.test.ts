@@ -145,12 +145,12 @@ test(
       ],
     };
     const [{ stages }] = explainPuzzle(puzzle, 1);
-    const stageFor48 = stages.find(
-      ({ title }) => title === "48 pairs with 252 (6 and 42)",
+    const stageFor43 = stages.find(
+      ({ title }) => title === "43 pairs with 462 (21 and 22)",
     );
-    const { text, techniques, options, answers } = stageFor48!.explanation;
+    const { text, techniques, options, answers } = stageFor43!.explanation;
     assert.deepEqual(text, [
-      "The 48 in the grid has two possible partners, but 252 (6 and 42) " +
+      "The 43 in the grid has two possible partners, but 462 (21 and 22) " +
         "is the only remaining option.",
     ]);
     assert.deepEqual(
@@ -160,25 +160,24 @@ test(
         state,
       ]),
       [
-        ["252", "×", "paired"],
-        ["14", "+", "disabled"],
+        ["462", "×", "paired"],
+        ["252", "×", "disabled"],
       ],
     );
     assert.deepEqual(answers, [
       {
-        question: "Why not 14 (6 and 8)?",
+        question: "Why not 252 (7 and 36)?",
         answer: [
-          "The only place for 8 in the bottom strip has already been taken " +
-            "by 7.",
+          "The bottom strip only has room for one 7, which is already used.",
         ],
         techniques: [LINE_FIT],
       },
     ]);
     assert.deepEqual(techniques, []);
-    const stageFor43 = stages.find(
-      ({ title }) => title === "43 pairs with 462 (21 and 22)",
+    const stageFor252 = stages.find(
+      ({ title }) => title === "252 pairs with 48 (6 and 42)",
     );
-    assert.deepEqual(stageFor43?.explanation.answers, []);
+    assert.deepEqual(stageFor252?.explanation.answers, []);
   },
 );
 
@@ -227,7 +226,7 @@ test("a step uses a technique to rule out another partner", () => {
     {
       question: "Why not 18 (1 and 18)?",
       answer: [
-        "In the grid, 9, 9 and 7 can only pair with 8, 18 and 10.",
+        "In the grid, 7, 9 and 9 can only pair with 8, 10 and 18.",
         "That's three numbers sharing three partners, so all of those " +
           "partners are needed there, including 18.",
       ],
@@ -238,8 +237,8 @@ test("a step uses a technique to rule out another partner", () => {
 
 /** The fourth step is about the 4 in the line, which 10 and 24 could use as well. */
 const puzzleAboutLineNumber: Puzzle = {
-  grid: [15, 7, 60, 60, 11, 8, 23, 12, 8, 16, 10, 15, 32, 9, 24, 6],
-  line: [...Array(6).fill(null), 3, 4, null, 5, 5, ...Array(5).fill(null)],
+  grid: [90, 23, 60, 12, 16, 7, 8, 11, 6, 9, 10, 32, 15, 33, 24, 60],
+  line: [...Array(6).fill(null), 3, 4, null, 5, 6, ...Array(5).fill(null)],
 };
 
 test("a step explains pairs that use its main grid number first", () => {
@@ -490,7 +489,7 @@ test("whatever a step rules out is wrong, and has its own question", () => {
 test(
   "a pair that could be used twice is still an option after " + "its first use",
   () => {
-    // 48 is in the grid twice, and so is 16. One of each is already paired up by the time that 26 is.
+    // 48 is in the grid twice, and so is 16. One of each is already paired up by the time that 60 is.
     const n = null;
     const puzzle = {
       grid: [16, 48, 12, 120, 60, 27, 48, 60, 16, 19, 23, 10, 60, 7, 32, 26],
@@ -498,7 +497,7 @@ test(
     };
     const [{ stages }] = explainPuzzle(puzzle, 1);
     const stageIndex = stages.findIndex(
-      ({ title }) => title === "48 pairs with 26 (2 and 24)",
+      ({ title }) => title === "16 pairs with 60 (6 and 10)",
     );
     const { text, options, answers } = stages[stageIndex].explanation;
     assert.ok(
@@ -509,19 +508,19 @@ test(
         ),
     );
     assert.deepEqual(text, [
-      "The other 48 in the grid has three possible partners, and one of " +
+      "The other 16 in the grid has three possible partners, and one of " +
         "them has already been ruled out. Of the ones that are left, only " +
-        "26 (2 and 24) works.",
+        "60 (6 and 10) works.",
     ]);
     assert.deepEqual(
       options.map(({ heading, state }) => [heading, state]),
       [
-        ["16", "unpaired"],
-        ["19", "disabled"],
-        ["26", "paired"],
+        ["48", "unpaired"],
+        ["60", "paired"],
+        ["10", "disabled"],
       ],
     );
-    assert.equal(answers[0].question, "Why not 16 (4 and 12)?");
+    assert.equal(answers[0].question, "Why not 48 (4 and 12)?");
   },
 );
 

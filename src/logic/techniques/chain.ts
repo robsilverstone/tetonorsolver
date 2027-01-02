@@ -156,6 +156,21 @@ const everyChain: ChainOptions = {
   helper: null,
 };
 
+/** A pair that is supposed, and what a chain may use to show that it goes wrong. */
+type Supposition = {
+  supposedPair: PairPlacement;
+  stateBefore: SolverState;
+  /** The state once the supposed pair is placed. */
+  startingState: SolverState;
+  options: ChainOptions;
+};
+
+/** The links followed so far, and the state that they lead to. */
+type Chain = {
+  state: SolverState;
+  links: ChainLink[];
+};
+
 /**
  * Supposes that a pair is used and follows what has to happen, until something goes wrong. If several things do, this
  * picks the one that is easiest to follow. Returns null if nothing goes wrong, or if something goes wrong sooner than the
@@ -167,25 +182,101 @@ export function findContradiction(
   options: ChainOptions = everyChain,
 ): Contradiction | null {
   const startingState = supposePair(stateBefore, supposedPair);
+  const supposition = { supposedPair, stateBefore, startingState, options };
+  const fewestLinks = countFewestLinks(options);
   let easiest: Contradiction | null = null;
-  for (const { state, links } of followLinks(startingState, [], options)) {
-    const subjects = findEveryDeadEndOnce(state)
-      .map(({ subject }) => subject)
-      .filter((subject) => options.countsBlanks || !needsCounting(subject));
-    for (const subject of subjects) {
+  for (const chain of followLinks(startingState, [], options)) {
+    for (const contradiction of generateContradictions(supposition, chain)) {
+      if (contradiction.links.length < fewestLinks) {
+        return null;
+      }
+      easiest = chooseEasier(easiest, contradiction);
+    }
+  }
+  if (easiest === null) {
+    return null;
+  }
+  // Following every forced pair at once is quick, but forced pairs that clash can hide a shorter chain.
+  const shortest =
+    findShorterContradiction(supposition, easiest.links.length) ?? easiest;
+  return shortest.links.length < fewestLinks ? null : shortest;
+}
+
+/** Finds everything that has gone wrong by the end of a chain, with only the links that each one needs. */
+function* generateContradictions(
+  { supposedPair, stateBefore, startingState, options }: Supposition,
+  { state, links }: Chain,
+): Generator<Contradiction> {
+  for (const { subject } of findEveryDeadEndOnce(state)) {
+    if (options.countsBlanks || !needsCounting(subject)) {
       const neededLinks = leaveOutUnneededLinks({
         startingState,
         links,
         findEnding: (finalState) => findDeadEndFor(finalState, subject),
       });
-      if (neededLinks.links.length < countFewestLinks(options)) {
-        return null;
-      }
-      const contradiction = { supposedPair, stateBefore, ...neededLinks };
-      easiest = chooseEasier(easiest, contradiction);
+      yield { supposedPair, stateBefore, ...neededLinks };
     }
   }
-  return easiest;
+}
+
+/**
+ * Looks for a chain with fewer links than this. It tries every chain of one link, then every chain of two, and so on, so
+ * nothing shorter can be missed.
+ */
+function findShorterContradiction(
+  supposition: Supposition,
+  linkCount: number,
+): Contradiction | null {
+  let chains: Chain[] = [{ state: supposition.startingState, links: [] }];
+  for (let length = 1; length < linkCount; length++) {
+    chains = leaveOutRepeatedChains(
+      chains.flatMap((chain) => extendChain(chain, supposition.options)),
+    );
+    const easiest = chains
+      .flatMap((chain) => [...generateContradictions(supposition, chain)])
+      .reduce<Contradiction | null>(chooseEasier, null);
+    if (easiest !== null) {
+      return easiest;
+    }
+  }
+  return null;
+}
+
+/** Lists each way to add one link to a chain. */
+function extendChain(
+  { state, links }: Chain,
+  { countsBlanks, helper }: ChainOptions,
+): Chain[] {
+  const canUseHelper =
+    helper !== null && links.every(({ technique }) => technique === null);
+  const nextLinks = [
+    ...(countsBlanks
+      ? listForcedLinksWithCounting(state)
+      : listForcedLinks(state)),
+    ...(canUseHelper ? listTechniqueLinks(state, helper) : []),
+  ];
+  return nextLinks.map((link) => ({
+    state: link.nextState,
+    links: [...links, link],
+  }));
+}
+
+/** The same links in a different order lead to the same place, so this keeps one of each. */
+function leaveOutRepeatedChains(chains: Chain[]): Chain[] {
+  const differentChains = new Map<string, Chain>();
+  for (const chain of chains) {
+    const key = chain.links.map(describeLink).sort().join();
+    if (!differentChains.has(key)) {
+      differentChains.set(key, chain);
+    }
+  }
+  return [...differentChains.values()];
+}
+
+function describeLink({ technique, deduction }: ChainLink): string {
+  const pairs = technique === null ? deduction.placed : deduction.eliminated;
+  const names = pairs.map(({ smaller, larger }) => `${smaller} and ${larger}`);
+  return [technique === null ? "place" : "rule out", ...names.sort()].join(" ");
 }
 
 function countFewestLinks({ forcedPairs, helper }: ChainOptions): number {
@@ -197,7 +288,7 @@ function* followLinks(
   state: SolverState,
   links: ChainLink[],
   { forcedPairs, countsBlanks, helper }: ChainOptions,
-): Generator<{ state: SolverState; links: ChainLink[] }> {
+): Generator<Chain> {
   yield { state, links };
   for (const link of helper === null ? [] : listTechniqueLinks(state, helper)) {
     yield* followLinks(link.nextState, [...links, link], {
@@ -341,6 +432,27 @@ const placeForcedPairs = rememberForEachState((state) =>
 const placeForcedPairsWithCounting = rememberForEachState((state) =>
   placePairsForSubjects(state, listSubjects(state)),
 );
+
+/** Lists each pair that is forced so far, as a separate link from the same state. */
+const listForcedLinks = rememberForEachState((state) =>
+  followEachSubject(
+    state,
+    listSubjects(state).filter((subject) => !needsCounting(subject)),
+  ),
+);
+
+const listForcedLinksWithCounting = rememberForEachState((state) =>
+  followEachSubject(state, listSubjects(state)),
+);
+
+function followEachSubject(
+  state: SolverState,
+  subjects: Subject[],
+): ChainLink[] {
+  return subjects
+    .map((subject) => followSubject(state, subject))
+    .filter((link) => link !== null);
+}
 
 function placePairsForSubjects(
   startingState: SolverState,

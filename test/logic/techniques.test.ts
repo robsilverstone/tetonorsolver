@@ -513,7 +513,7 @@ test("explanations count only the unsolved copies of a grid number", () => {
   assert.deepEqual(explainPlacing(state, 16), [
     "There are two 16s from the grid left to pair up, and exactly two " +
       "partners left for them: " +
-      "60 (6 and 10) and 55 (5 and 11).",
+      "55 (5 and 11) and 60 (6 and 10).",
     "So both of those partners are needed.",
   ]);
 });
@@ -574,7 +574,7 @@ test("an explanation of a closed group says what needs the partners", () => {
     line: blanks(8),
   });
   assert.deepEqual(explainFirstPair(createClosedGroup(4, anyLevel), state), [
-    "In the grid, 140, 22, 90 and 162 can only pair with 33, 72, 27 and 23.",
+    "In the grid, 22, 90, 140 and 162 can only pair with 23, 72, 33 and 27.",
     "That's four numbers sharing four partners, so all of those " +
       "partners are needed there, including 72 and 27.",
   ]);
@@ -586,10 +586,10 @@ test("an explanation of a chain follows it to the dead end", () => {
     line: blanks(8),
   });
   assert.deepEqual(explainFirstPair(createPlainChain(1), state), [
-    "Suppose the 28 in the grid did pair with 52 (2 and 26).",
-    "Then the 29 in the grid has to pair with 30 (1 and 29), because " +
-      "the 28 in the grid is already paired up.",
-    "Then the 11 in the grid has nothing left to pair with, because " +
+    "Suppose the 17 in the grid did pair with 30 (2 and 15).",
+    "Then the 11 in the grid has to pair with 28 (4 and 7), because " +
+      "the 30 in the grid is already paired up.",
+    "Then the 29 in the grid has nothing left to pair with, because " +
       "the 28 and the 30 in the grid are already paired up.",
   ]);
 });

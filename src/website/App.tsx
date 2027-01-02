@@ -22,7 +22,7 @@ export function App() {
   }
 
   function openHowToPlay() {
-    countEveryUse("header/icon: help");
+    countEveryUse("header/How to play");
     setShowsHowToPlay(true);
   }
 
@@ -49,9 +49,9 @@ export function App() {
           type="button"
           class="help-button"
           aria-label="How to play"
-          title="How to play"
           onClick={openHowToPlay}
         >
+          <span class="help-button-words">How to play</span>
           <Icon name="help" />
         </button>
       </header>

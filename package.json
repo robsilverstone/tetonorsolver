@@ -8,7 +8,7 @@
     "generate": "node src/commandLine/main.ts generate",
     "solve": "node src/commandLine/main.ts solve",
     "dev": "vite",
-    "update-puzzle-cache": "node src/commandLine/updatePuzzleCache.ts",
+    "build-stored-puzzles": "node src/commandLine/buildStoredPuzzles.ts",
     "build": "vite build",
     "preview": "vite preview"
   },

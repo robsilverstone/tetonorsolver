@@ -44,14 +44,15 @@ body {
 header {
   display: flex;
   align-items: stretch;
-  padding: 0 0.75rem;
+  /* Phones only just have room for everything in the header, so its spacing grows with the screen. */
+  padding: 0 clamp(0.5rem, 2vw, 0.75rem);
   background: var(--main);
 }
 
 h1 {
   margin: 0;
   color: #fff;
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 5.5vw, 1.5rem);
   line-height: 3rem;
 }
 
@@ -59,8 +60,8 @@ h1 {
 .modes {
   display: flex;
   position: relative;
-  margin-left: 0.75rem;
-  padding-left: 0.375rem;
+  margin-left: clamp(0.375rem, 1.75vw, 0.75rem);
+  padding-left: clamp(0.125rem, 0.75vw, 0.375rem);
 }
 
 .modes::before {
@@ -74,12 +75,12 @@ h1 {
 }
 
 .mode {
-  padding: 0 0.625rem;
+  padding: 0 clamp(0.4rem, 2vw, 0.625rem);
   border: 0;
   border-radius: 0;
   background: transparent;
   color: #dde5f8;
-  font-size: clamp(0.8rem, 4vw, 1rem);
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
   white-space: nowrap;
 }
 
@@ -88,29 +89,40 @@ h1 {
   color: #fff;
 }
 
-/* The negative margin lines the icon up with the edge of the page's padding, and leaves plenty of room to press. */
 .help-button {
   display: flex;
-  /* It gets narrower on the smallest phones, where the header is full. */
-  flex: 0 1 2.75rem;
   align-items: center;
-  justify-content: center;
-  margin: 0 -0.625rem 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #fff;
+  gap: 0.25rem;
+  min-height: 0;
+  margin: 0.375rem 0 0.375rem auto;
+  padding: 0 clamp(0.3rem, 1.5vw, 0.5rem);
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
+  white-space: nowrap;
 }
 
 .help-button .icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* The header has no room for the words on the smallest phones. */
+@media (max-width: 22.4rem) {
+  .help-button-words {
+    display: none;
+  }
+
+  .help-button {
+    justify-content: center;
+    width: 2.75rem;
+  }
 }
 
 .help-button:focus-visible,
 .mode:focus-visible {
   outline: 3px solid var(--pair-highlight);
+}
+
+.mode:focus-visible {
   outline-offset: -3px;
 }
 

@@ -15,7 +15,9 @@ import {
 } from "../../src/logic/techniques/allTechniques.ts";
 import { placingRatings } from "../../src/logic/techniques/placing.ts";
 import { techniquePuzzles } from "../../src/website/devPuzzles/devPuzzles.ts";
+import { shuffleIndexes } from "../../src/puzzle/puzzleBuilder.ts";
 import { examplePuzzle, puzzleWithManySolutions } from "../examplePuzzles.ts";
+import { createSeededRandom } from "../seededRandom.ts";
 
 const n = null;
 
@@ -23,6 +25,28 @@ const puzzleNeedingTwoTechniques: Puzzle = {
   grid: [26, 30, 10, 24, 40, 90, 120, 13, 7, 21, 300, 12, 11, 25, 35, 144],
   line: [n, n, n, 5, n, 6, n, n, n, n, n, 15, 15, n, n, n],
 };
+
+/** At one point, two forced pairs clash in some chains, or both colours are wrong. Either could hide the easiest step. */
+const puzzlesWithClashes: Puzzle[] = [
+  {
+    grid: [
+      79, 47, 39, 31, 108, 220, 342, 24, 32, 270, 370, 58, 59, 37, 135, 210,
+    ],
+    line: [n, n, n, 5, n, 9, 9, n, 15, n, n, n, n, n, n, 74],
+  },
+  {
+    grid: [
+      56, 42, 17, 384, 30, 336, 272, 40, 138, 22, 13, 120, 29, 204, 62, 72,
+    ],
+    line: [n, n, n, n, 6, n, n, 8, 10, n, n, n, n, 48, n, n],
+  },
+  {
+    grid: [
+      180, 176, 48, 46, 50, 92, 24, 360, 490, 27, 264, 49, 26, 140, 77, 25,
+    ],
+    line: [n, 2, n, 6, 7, n, 10, n, n, n, n, n, 44, n, n, n],
+  },
+];
 
 function listTechniques({ eliminations }: SolvingStage): string[] {
   return eliminations.map(({ technique }) => technique.name);
@@ -104,6 +128,59 @@ test("no technique leads to an easier stage than the one chosen", () => {
       for (const { name } of isCertainAlready ? [] : difficultyTable) {
         const otherStage = findNextStage(state, name)!;
         assert.ok(stage.level <= otherStage.level, `${puzzle.name}: ${name}`);
+      }
+      state = finishStage(state, stage);
+    }
+  }
+});
+
+/** Describes each stage by the numbers it settles and rules out, leaving out which cells they are in. */
+function describeRoute(puzzle: Puzzle): string[] {
+  return findEveryStage(puzzle)!.map(
+    ({ level, eliminations, placing, placingRating }) => {
+      const [{ smaller, larger }] = placing.placed;
+      const reasons = eliminations.map(({ technique, deduction }) => [
+        technique.name,
+        ...deduction.eliminated.map((pair) => [pair.smaller, pair.larger]),
+      ]);
+      return JSON.stringify([
+        level,
+        smaller,
+        larger,
+        reasons,
+        placingRating.name,
+      ]);
+    },
+  );
+}
+
+test("the order of the grid does not change how a puzzle is solved", () => {
+  const random = createSeededRandom(1);
+  for (const puzzle of [...techniquePuzzles, ...puzzlesWithClashes]) {
+    const { grid, line } = puzzle;
+    for (let count = 1; count <= 3; count++) {
+      const order = shuffleIndexes(grid.length, random);
+      const shuffledPuzzle = { grid: order.map((cell) => grid[cell]), line };
+      assert.deepEqual(describeRoute(shuffledPuzzle), describeRoute(puzzle));
+    }
+  }
+});
+
+test("finds a stage just as easy whichever pairs it looks at first", () => {
+  const random = createSeededRandom(1);
+  function shuffle<Item>(items: Item[]): Item[] {
+    return shuffleIndexes(items.length, random).map((index) => items[index]);
+  }
+  for (const puzzle of puzzlesWithClashes) {
+    let state = createInitialState(puzzle);
+    for (const stage of findEveryStage(puzzle)!) {
+      for (let count = 1; count <= 10; count++) {
+        const shuffledState = {
+          ...state,
+          candidates: shuffle(state.candidates),
+          unsolvedCells: shuffle(state.unsolvedCells),
+        };
+        assert.equal(findNextStage(shuffledState)!.level, stage.level);
       }
       state = finishStage(state, stage);
     }

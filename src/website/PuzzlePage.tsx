@@ -69,7 +69,9 @@ import {
   cancelBackgroundTask,
   runInBackground,
 } from "./solving/puzzleWorkerClient.ts";
-import { readRecentGrids, rememberGrid } from "./solving/recentGrids.ts";
+import { findNewPuzzle } from "./solving/newPuzzle.ts";
+import { rememberGrid } from "./solving/recentGrids.ts";
+import { downloadStoredPuzzles } from "./solving/storedPuzzleDownload.ts";
 import type { Problem } from "./solving/boardSolver.ts";
 import { addPairsToBoard, countClashes } from "./solving/solutionLayout.ts";
 import type { Clashes, PairLayout } from "./solving/solutionLayout.ts";
@@ -390,16 +392,14 @@ export function PuzzlePage({
     closePanels();
     setIsGenerating(true);
     return startTask(async () => {
-      const puzzle = await runInBackground(
-        "generate",
-        difficulty,
-        readRecentGrids(),
-      );
+      const puzzle = await findNewPuzzle(difficulty);
       rememberGrid(puzzle.grid);
       replacePuzzle({
         ...createBoardFromPuzzle(puzzle),
         difficultyName: difficulty.name,
       });
+      // The player already has a puzzle, so nothing waits for this.
+      downloadStoredPuzzles();
     }, `Finding a puzzle: ${difficulty.name}…`).finally(() =>
       setIsGenerating(false),
     );

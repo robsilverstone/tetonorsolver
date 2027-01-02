@@ -1,4 +1,5 @@
 import {
+  comparePairs,
   findCandidatePlacements,
   findDifferentPairs,
   findLineSlots,
@@ -31,6 +32,10 @@ export type SolverState = {
   candidates: PairPlacement[];
 };
 
+/**
+ * Cells and candidates are in order of their numbers, not of their places in the grid. When two steps are equally easy, the
+ * first one found is used, so this makes sure that the order of the grid cannot change how a puzzle is solved.
+ */
 export function createInitialState(
   puzzle: Puzzle,
   line: LineEntry[] = puzzle.line,
@@ -40,8 +45,10 @@ export function createInitialState(
     line,
     slots: findLineSlots(line),
     placed: [],
-    unsolvedCells: puzzle.grid.map((_, cell) => cell),
-    candidates: findCandidatePlacements(puzzle),
+    unsolvedCells: puzzle.grid
+      .map((_, cell) => cell)
+      .sort((first, second) => puzzle.grid[first] - puzzle.grid[second]),
+    candidates: findCandidatePlacements(puzzle).sort(comparePairs),
   };
 }
 

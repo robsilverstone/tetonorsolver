@@ -44,5 +44,7 @@ export default defineConfig({
   build: {
     target: ["chrome92", "firefox90", "safari15.4"],
     modulePreload: false,
+    // The script ends up inside the page, so the files it asks for have to be in the same folder as the page.
+    assetsDir: "",
   },
 });

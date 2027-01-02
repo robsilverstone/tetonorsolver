@@ -14,68 +14,107 @@ const exampleCalculations: Calculation[] = [
   [2, "×", 9],
 ];
 const exampleLine = [2, 3, 4, 5, 6, 9];
-const blanksInLine = [3, 6];
+const blanksInLineRules = [9];
+const blanksInLine = [3, 9];
+const blanksInLineExample1 = [3];
 
 /** Explains the rules of Tetonor, but not how to use the website. */
 export function HowToPlayModal({ onClose }: { onClose: () => void }) {
-  const unfinishedLine = exampleLine.map((number) =>
-    blanksInLine.includes(number) ? null : number,
-  );
+  const unfinishedLine = (blanks: number[]) =>
+    exampleLine.map((number) => (blanks.includes(number) ? null : number));
   return (
     <Modal title="How to play" onClose={onClose}>
       <p>
-        The aim is to find the pairs of numbers that make everything in the
-        grid. Each pair makes two of the grid numbers: one by adding, and the
-        other by multiplying.
+        Your goal is to fill in every number in the grid, and in the strip below
+        it.
       </p>
-      <p>For example, 3 and 5 make 8 and 15:</p>
+      <p>
+        The numbers in the strip pair up. Together, each pair will add together
+        to make one of the numbers in the grid, and multiply to make another
+        grid number.
+      </p>
       <GridPicture
-        calculations={[
-          [3, "+", 5],
-          [3, "×", 5],
-        ]}
+        calculations={exampleCalculations}
+        filledNumbers={[8, 15]}
+        highlightedNumbers={[8, 15]}
       />
-
-      <h3>Rules</h3>
+      <LinePicture
+        line={unfinishedLine(blanksInLineRules)}
+        highlightedNumbers={[3, 5]}
+      />
+      <p>
+        Once a pair of numbers has been used, they cannot be used again. There
+        will be blanks in the strip, and you'll need to figure out what they
+        are.
+      </p>
+      <p>
+        Numbers in the strip are listed in ascending order. If you're on a small
+        screen and see two rows of 8, these will increase left to right on the
+        first row, and then continue left to right on the second.
+      </p>
+      <h3>A worked example</h3>
+      <p>
+        Here's a small puzzle. A good place to start is to take a grid number,
+        and figure out which other grid numbers it can pair with.
+      </p>
+      <GridPicture calculations={exampleCalculations} filledNumbers={[]} />
+      <LinePicture line={unfinishedLine(blanksInLine)} />
+      <p>Take 18 for example.</p>
+      <p>18 could come from addition, say from 1 + 17, or 2 + 16. But:</p>
       <ul>
-        <li>Each cell in the grid belongs to one pair.</li>
         <li>
-          The numbers in the pairs all come from the bottom strip, and each one
-          is used once. If the strip has two 6s, they are both used.
+          If it's from 1 + 17 you'd need a grid number for 1 × 17 ={" "}
+          <strong>17</strong>, and 17 isn't in the grid.
         </li>
         <li>
-          The bottom strip goes from smallest to largest. Some of it is blank,
-          for you to work out.
+          Or you'd need 2 × 16 = <strong>32</strong>, but 32's bigger than the
+          grid's largest number.
         </li>
       </ul>
-
-      <h3>Example</h3>
-      <p>Here is a small puzzle:</p>
-      <GridPicture calculations={exampleCalculations} filledNumbers={[]} />
-      <LinePicture line={unfinishedLine} />
+      <p>So maybe 18 comes from multiplication. </p>
+      <ul>
+        <li>
+          1 × 18's no good, because 1 + 18 = <strong>19</strong> is not in the
+          grid.
+        </li>
+        <li>
+          But 2 × 9 does work, because 2 + 9 = <strong>11</strong>, and 11 is in
+          the grid!
+        </li>
+        <li>
+          And obviously 3 × 6 cannot, because 3 + 6 = <strong>9</strong>, and
+          there's no 9.
+        </li>
+      </ul>
       <p>
-        Say you start with 18. You could make it with 2 × 9, because 2 + 9 is
-        11, which is also in the grid. Nothing else works: 3 × 6 would need a 9
-        in the grid, and 1 × 18 would need a 19.
+        So 18 pairs with 11. We can fill 2 + 9 and 2 × 9 into the grid, and add
+        9 to the strip.
       </p>
+
       <GridPicture
         calculations={exampleCalculations}
         filledNumbers={[11, 18]}
         highlightedNumbers={[11, 18]}
       />
-      <LinePicture line={unfinishedLine} highlightedNumbers={[2, 9]} />
+      <LinePicture
+        line={unfinishedLine(blanksInLineExample1)}
+        highlightedNumbers={[2, 9]}
+      />
+      <p>The next step might be to look at the 6 in the strip. </p>
       <p>
-        Now 2 and 9 are used up, so you can work out the other pairs in the same
-        way. This is the finished puzzle:
+        Now that 18's paired, the only number left in the grid that 6 can
+        multiply into is <strong>24</strong> (6 × 4). And because 6 + 4 ={" "}
+        <strong>10</strong>, that means 24 and 10 must pair up.
       </p>
+      <p>You'd then be inches from completing the puzzle.</p>
       <GridPicture calculations={exampleCalculations} />
       <LinePicture line={exampleLine} />
 
-      <h3>Privacy</h3>
+      <h3>A quick note about analytics</h3>
       <p>
-        This site uses GoatCounter to count visits and which features are used,
-        to help improve it. It does not use cookies or store anything that
-        identifies you.
+        To help improve the site, we count visits and track which features are
+        used. We don't use cookies or store anything that identifies you. The
+        analytics tool we use is GoatCounter.
       </p>
     </Modal>
   );

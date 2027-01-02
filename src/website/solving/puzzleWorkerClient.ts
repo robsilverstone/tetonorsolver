@@ -42,26 +42,3 @@ export function cancelBackgroundTask(): void {
   worker.terminate();
   worker = new PuzzleWorker();
 }
-
-/** Runs one task in the background, but cancels it and returns null if it takes too long. */
-export async function runWithTimeLimit<TaskName extends keyof Tasks>(
-  milliseconds: number,
-  taskName: TaskName,
-  ...parameters: Parameters<Tasks[TaskName]>
-): Promise<ReturnType<Tasks[TaskName]> | null> {
-  let timer: number | undefined;
-  const cancelledTask = new Promise<null>((resolve) => {
-    timer = window.setTimeout(() => {
-      cancelBackgroundTask();
-      resolve(null);
-    }, milliseconds);
-  });
-  try {
-    return await Promise.race([
-      runInBackground(taskName, ...parameters),
-      cancelledTask,
-    ]);
-  } finally {
-    window.clearTimeout(timer);
-  }
-}

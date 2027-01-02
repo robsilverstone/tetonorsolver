@@ -309,7 +309,7 @@ export function createSolution(puzzle: Puzzle, pairs: NumberPair[]): Solution {
 }
 
 /** Puts pairs in order of their smaller number, then of their larger number. */
-function comparePairs(first: NumberPair, second: NumberPair): number {
+export function comparePairs(first: NumberPair, second: NumberPair): number {
   if (first.smaller !== second.smaller) {
     return first.smaller - second.smaller;
   }

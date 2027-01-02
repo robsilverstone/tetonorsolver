@@ -33,9 +33,6 @@ export function DifficultyMenu({
           onClick={() => onChoose(difficulty)}
         >
           {difficulty.name}
-          {difficulty.isSlowToFind && (
-            <span class="menu-note">Can take a while to find</span>
-          )}
         </button>
       ))}
     </Menu>

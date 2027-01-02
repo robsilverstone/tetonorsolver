@@ -6,6 +6,12 @@ export type SizeTarget = {
   highest: number;
 };
 
+/**
+ * Where the website gets its puzzles from. Easy ones are quick enough to build when they are asked for. The rest were built
+ * beforehand, and are either part of the page or downloaded after it.
+ */
+export type PuzzleSource = "built on request" | "in the page" | "downloaded";
+
 /** What a puzzle of one difficulty has to be like. Each step of solving it has a level from 0 to 8. */
 export type Difficulty = {
   name: string;
@@ -36,7 +42,7 @@ export type Difficulty = {
   mostZerosAtStart: number;
   /** Whether two grid numbers can start with no possible partner except each other. */
   allowsIsolatedPairs: boolean;
-  isSlowToFind: boolean;
+  puzzleSource: PuzzleSource;
 };
 
 /** Even a puzzle with no limit of its own keeps to numbers that are comfortable to work with. */
@@ -79,7 +85,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: Infinity,
     mostZerosAtStart: Infinity,
     allowsIsolatedPairs: false,
-    isSlowToFind: false,
+    puzzleSource: "built on request",
   },
   {
     name: "Easy",
@@ -100,7 +106,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: 5,
     mostZerosAtStart: Infinity,
     allowsIsolatedPairs: true,
-    isSlowToFind: false,
+    puzzleSource: "built on request",
   },
   {
     name: "Medium",
@@ -121,7 +127,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: 4,
     mostZerosAtStart: 2,
     allowsIsolatedPairs: false,
-    isSlowToFind: false,
+    puzzleSource: "in the page",
   },
   {
     name: "Difficult",
@@ -141,7 +147,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: 3,
     mostZerosAtStart: 2,
     allowsIsolatedPairs: false,
-    isSlowToFind: false,
+    puzzleSource: "downloaded",
   },
   {
     name: "Taxing",
@@ -161,7 +167,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: 3,
     mostZerosAtStart: 2,
     allowsIsolatedPairs: false,
-    isSlowToFind: true,
+    puzzleSource: "downloaded",
   },
   {
     name: "Mind-bending",
@@ -181,7 +187,7 @@ export const difficulties: Difficulty[] = [
     mostZeros: 3,
     mostZerosAtStart: 2,
     allowsIsolatedPairs: false,
-    isSlowToFind: true,
+    puzzleSource: "downloaded",
   },
 ];
 

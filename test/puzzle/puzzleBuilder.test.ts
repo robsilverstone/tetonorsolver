@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasExactlyOneSolution } from "../../src/puzzle/bruteForceSolver.ts";
 import { difficulties } from "../../src/puzzle/difficulty.ts";
-import type { Difficulty, SizeTarget } from "../../src/puzzle/difficulty.ts";
+import type {
+  Difficulty,
+  PuzzleSource,
+  SizeTarget,
+} from "../../src/puzzle/difficulty.ts";
 import {
   assertValidPuzzle,
   findGivenNumbers,
   findIsolatedPairs,
 } from "../../src/puzzle/puzzle.ts";
 import type { Puzzle } from "../../src/puzzle/puzzle.ts";
+import { PACKED_LENGTH, unpackPuzzle } from "../../src/puzzle/packedPuzzle.ts";
 import { buildPuzzle } from "../../src/puzzle/puzzleBuilder.ts";
 import type { RandomSource } from "../../src/puzzle/puzzleBuilder.ts";
 import {
@@ -17,9 +22,8 @@ import {
   findEveryStage,
   listTechniqueNames,
 } from "../../src/logic/solvingStage.ts";
-import { chooseCachedPuzzle } from "../../src/website/solving/cachedPuzzles.ts";
-import type { PuzzleCache } from "../../src/website/solving/cachedPuzzles.ts";
-import puzzleCache from "../../src/website/solving/puzzleCache.json" with { type: "json" };
+import downloadedPuzzles from "../../src/website/solving/downloadedPuzzles.json" with { type: "json" };
+import puzzlesInPage from "../../src/website/solving/puzzlesInPage.json" with { type: "json" };
 import { createSeededRandom } from "../seededRandom.ts";
 
 const [quick, easy, medium, difficult] = difficulties;
@@ -229,29 +233,41 @@ for (const difficulty of difficulties) {
     }
   });
 
-  test.skip(`the 100 stored ${difficulty.name} puzzles keep their promises`, () => {
-    const { puzzles } = (puzzleCache as PuzzleCache)[difficulty.name];
-    assert.equal(new Set(puzzles.map((each) => String(each.grid))).size, 100);
-    for (const puzzle of puzzles) {
-      assertValidPuzzle(puzzle);
-      assert.ok(hasExactlyOneSolution(puzzle));
-      assertKeepsPromise(difficulty, puzzle);
-    }
-  });
+  if (difficulty.puzzleSource !== "built on request") {
+    test(`the stored ${difficulty.name} puzzles keep their promises`, () => {
+      const packedPuzzles = listStoredPuzzles(difficulty);
+      assert.equal(new Set(packedPuzzles).size, packedPuzzles.length);
+      for (const packedPuzzle of packedPuzzles) {
+        const puzzle = unpackPuzzle(packedPuzzle);
+        assertValidPuzzle(puzzle);
+        assert.ok(hasExactlyOneSolution(puzzle));
+        assertKeepsPromise(difficulty, puzzle);
+      }
+    });
+  }
 }
 
-test.skip("there are stored puzzles for each difficulty, and no others", () => {
-  assert.deepEqual(
-    Object.keys(puzzleCache),
-    difficulties.map(({ name }) => name),
+function listStoredPuzzles({ name }: Difficulty): string[] {
+  const storedPuzzles: Record<string, string> = {
+    ...puzzlesInPage,
+    ...downloadedPuzzles,
+  };
+  const joinedPuzzles = storedPuzzles[name];
+  assert.equal(joinedPuzzles.length % PACKED_LENGTH, 0);
+  return Array.from(
+    { length: joinedPuzzles.length / PACKED_LENGTH },
+    (_, index) =>
+      joinedPuzzles.slice(index * PACKED_LENGTH, (index + 1) * PACKED_LENGTH),
   );
-});
+}
 
-test.skip("the website picks a stored puzzle of the right difficulty", () => {
-  for (const difficulty of difficulties) {
-    const { puzzles } = (puzzleCache as PuzzleCache)[difficulty.name];
-    assert.ok(puzzles.includes(chooseCachedPuzzle(difficulty)));
-  }
+test("each file has puzzles for the difficulties that use it, and no others", () => {
+  const listNames = (source: PuzzleSource) =>
+    difficulties
+      .filter(({ puzzleSource }) => puzzleSource === source)
+      .map(({ name }) => name);
+  assert.deepEqual(Object.keys(puzzlesInPage), listNames("in the page"));
+  assert.deepEqual(Object.keys(downloadedPuzzles), listNames("downloaded"));
 });
 
 test("builds valid puzzles with the requested number of blanks", () => {

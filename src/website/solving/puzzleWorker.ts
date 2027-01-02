@@ -8,6 +8,7 @@ import {
   solveBoard,
 } from "./boardSolver.ts";
 import { findHint } from "./hintWriter.ts";
+import { pickStoredPuzzle } from "./storedPuzzlePicker.ts";
 
 const tasks = {
   solve: solveBoard,
@@ -17,6 +18,7 @@ const tasks = {
   checkBoard,
   findProblemWithPuzzle,
   generate: generatePuzzle,
+  pickStoredPuzzle,
 };
 
 export type Tasks = typeof tasks;
